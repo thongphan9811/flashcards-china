@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { App } from "@/core/app";
 import type { DeckSummary } from "@/core/decks";
@@ -25,10 +26,10 @@ export function DeckRow({ app, deck }: { app: App; deck: DeckSummary }) {
         />
       ) : (
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
+          <Link href={`/decks/${deck.id}`} className="min-w-0 flex-1">
             <h2 className="truncate font-medium">{deck.name}</h2>
             <p className="text-sm text-stone-500">{deck.wordCount} từ</p>
-          </div>
+          </Link>
           <button type="button" onClick={() => setRenaming(true)} className={secondaryButtonClass}>
             Đổi tên
           </button>

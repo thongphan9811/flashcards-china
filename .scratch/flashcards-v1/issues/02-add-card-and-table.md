@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Hanzi and Vietnamese meaning are required; Hán Việt and example are optional
-- [ ] Pinyin with tone marks is generated when left empty, and a supplied or edited value is never overwritten
-- [ ] A word whose hanzi is already in the deck is not added twice
-- [ ] The table shows hanzi, pinyin, meaning, Hán Việt and example, and is usable on a phone
-- [ ] Behaviour is tested through the app core
+- [x] Hanzi and Vietnamese meaning are required; Hán Việt and example are optional
+- [x] Pinyin with tone marks is generated when left empty, and a supplied or edited value is never overwritten
+- [x] A word whose hanzi is already in the deck is not added twice
+- [x] The table shows hanzi, pinyin, meaning, Hán Việt and example, and is usable on a phone
+- [x] Behaviour is tested through the app core

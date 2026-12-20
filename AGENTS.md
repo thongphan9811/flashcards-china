@@ -10,8 +10,11 @@ Chinese-Vietnamese spaced repetition, Vietnamese interface, data kept in the bro
 - `src/core/`: the app core, plain TypeScript with no React. All behaviour and business rules.
   - `app.ts`: `createApp({ storage, clock })`, the composition point.
   - `store.ts`: shared `read` / `write` / `subscribe`. `types.ts`: persisted shapes (`AppData`).
-  - One file per concern (`decks.ts`, ...), each exporting `<concern>Operations(store)`.
+  - One file per concern (`decks.ts`, `cards.ts`), each exporting `<concern>Operations(store)`.
+  - `cards.ts` also exports `trimCardInput` and `isDuplicate` (pass the card's own id when editing); `pinyin.ts` has `suggestPinyin`. Reuse them.
 - `src/ui/`: client components, one folder per screen area. `useApp.ts` gives screens the core.
+  - `ui/decks/`: deck list (`/`); per-deck controls belong in `DeckRow`.
+  - `ui/deck/`: one deck (`/decks/[deckId]`). `DeckScreen` composes the sections; the card table is `CardTable`, `CardRow`, `columns.ts`.
 - `src/app/`: routes only; each page renders one screen from `src/ui`.
 
 ## Conventions
