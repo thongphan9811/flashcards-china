@@ -15,6 +15,7 @@ export function CardSection({ app, deckId }: { app: App; deckId: string }) {
   const [deleted, setDeleted] = useState<DeletedCard | null>(null);
   const total = app.listCards(deckId).length;
   const cards = app.searchCards(deckId, query);
+  const nextReviews = app.nextReviews(deckId);
 
   function remove(card: Card) {
     const result = app.deleteCard(card.id);
@@ -38,7 +39,7 @@ export function CardSection({ app, deckId }: { app: App; deckId: string }) {
         <CardTable
           app={app}
           cards={cards}
-          nextReview={(card) => nextReviewLabel(app.nextReview(card.id))}
+          nextReview={(card) => nextReviewLabel(nextReviews.get(card.id) ?? "new")}
           onDelete={remove}
         />
       ) : (

@@ -36,13 +36,11 @@ function directionToAsk(card: Card, now: Date): Direction | undefined {
   const open = DIRECTIONS.filter((direction) => !isHeld(card, direction, localDate(now)));
   if (isNewWord(card)) return open[0];
 
-  // A direction never studied goes first, so a hard sibling cannot keep it waiting.
-  const unstudied = open.find((direction) => !card.reviews?.[direction]);
-  if (unstudied) return unstudied;
-
-  return open
-    .filter((direction) => isDue(card.reviews![direction]!, now))
+  // Overdue reviews come first, so a new direction never pushes one to a later day.
+  const due = open
+    .filter((direction) => card.reviews?.[direction] && isDue(card.reviews[direction], now))
     .sort((a, b) => card.reviews![a]!.dueAt.localeCompare(card.reviews![b]!.dueAt))[0];
+  return due ?? open.find((direction) => !card.reviews?.[direction]);
 }
 
 /**
@@ -73,6 +71,18 @@ export function sessionQueue({ cards, studyDays, settings }: AppData, now: Date,
       return groupA - groupB || timeA.localeCompare(timeB);
     })
     .filter(({ card }) => !isNewWord(card) || newWordsLeft-- > 0);
+}
+
+function nextReviewOf(card: Card, now: Date): NextReview {
+  if (isNewWord(card)) return "new";
+  const today = localDate(now);
+
+  const days = DIRECTIONS.map((direction) => {
+    const state = card.reviews?.[direction];
+    const due = !state || isDue(state, now) ? today : localDate(new Date(state.dueAt));
+    return isHeld(card, direction, today) && due === today ? nextLocalDate(now) : due;
+  }).sort();
+  return days[0] === today ? "today" : days[0];
 }
 
 export function studyOperations(store: Store) {
@@ -122,19 +132,16 @@ export function studyOperations(store: Store) {
       return { ok: true, value: rated };
     },
 
-    /** The first day either direction can be asked again. */
+    /** For each card of a deck, the first day either direction can be asked again. */
+    nextReviews(deckId: string): Map<string, NextReview> {
+      const now = store.clock.now();
+      const cards = store.read().cards.filter((card) => card.deckId === deckId);
+      return new Map(cards.map((card) => [card.id, nextReviewOf(card, now)]));
+    },
+
     nextReview(cardId: string): NextReview {
       const card = findCard(cardId);
-      if (!card || isNewWord(card)) return "new";
-      const now = store.clock.now();
-      const today = localDate(now);
-
-      const days = DIRECTIONS.map((direction) => {
-        const state = card.reviews?.[direction];
-        const due = !state || isDue(state, now) ? today : localDate(new Date(state.dueAt));
-        return isHeld(card, direction, today) && due === today ? nextLocalDate(now) : due;
-      }).sort();
-      return days[0] === today ? "today" : days[0];
+      return card ? nextReviewOf(card, store.clock.now()) : "new";
     },
 
     studyActivity(): Record<LocalDate, StudyDay> {

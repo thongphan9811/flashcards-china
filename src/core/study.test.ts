@@ -103,6 +103,15 @@ describe("the two directions of a word", () => {
     expect(front(app)).toEqual({ hanzi: "书", direction: "recall" });
   });
 
+  it("asks an overdue review before the direction never studied", () => {
+    const { app, add, clock } = setup();
+    add("书", "sách");
+    answer(app, "again");
+    clock.set("2026-03-02T09:00:00");
+
+    expect(front(app)).toEqual({ hanzi: "书", direction: "recognise" });
+  });
+
   it("holds the other direction once one has been shown, even without a rating", () => {
     const { app, add, clock } = setup();
     const card = add("书", "sách");
