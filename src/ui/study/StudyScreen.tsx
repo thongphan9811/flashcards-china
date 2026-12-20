@@ -20,7 +20,7 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
 
   const deck = deckId ? app.getDeck(deckId) : undefined;
   if (deckId && !deck) return <p>Không tìm thấy bộ thẻ này.</p>;
-  const { current, remaining } = app.studySession(deckId, type);
+  const { current, remaining, canSkip } = app.studySession(deckId, type);
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,7 +44,7 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
           studyCard={current}
           onShow={app.showCard}
           onCheck={app.checkPinyin}
-          canSkip={remaining > 1}
+          canSkip={canSkip}
           onSkip={() => {
             app.skipCard(deckId, type);
             setError(null);

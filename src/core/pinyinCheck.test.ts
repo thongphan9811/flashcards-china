@@ -72,3 +72,16 @@ describe("checking typed pinyin", () => {
     expect(app.checkPinyin("", "")).toEqual([]);
   });
 });
+
+describe("card pinyin the learner wrote with tone numbers", () => {
+  it("is matched like pinyin with tone marks", () => {
+    const app = createApp({ storage: memoryStorage(), clock: fakeClock() });
+    const right = (card: string, typed: string) => app.checkPinyin(card, typed).every((mark) => mark.correct);
+
+    expect(right("shen3 he2", "shen3 he2")).toBe(true);
+    expect(right("jie1 shi5", "jie1 shi")).toBe(true);
+    expect(right("shen3 he2", "shen3 he4")).toBe(false);
+    // Erhua written as one syllable on the card.
+    expect(right("nǎr", "nar3")).toBe(true);
+  });
+});

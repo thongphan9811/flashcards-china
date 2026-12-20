@@ -16,6 +16,8 @@ export interface StudySession {
   current: StudyCard | null;
   /** Cards left, including the current one. */
   remaining: number;
+  /** Whether there is another card to jump to. */
+  canSkip: boolean;
 }
 
 export type StudyError = "card-not-found" | "sibling-held";
@@ -96,19 +98,21 @@ export function studyOperations(store: Store, random: () => number) {
   const replaceCard = (cards: Card[], next: Card) => cards.map((card) => (card.id === next.id ? next : card));
 
   /** The card Skip jumped to. Not saved: it only reorders what is on screen. */
-  let jumpedTo: string | undefined;
+  let jumpedTo: { cardId: string; type?: WordType } | undefined;
 
   /** The queue and the card in front: normally the first, unless Skip jumped elsewhere. */
   const session = (deckId?: string, type?: WordType) => {
     const queue = sessionQueue(store.read(), store.clock.now(), deckId, type);
-    return { queue, current: queue.find(({ card }) => card.id === jumpedTo) ?? queue[0] ?? null };
+    // A jump belongs to the word type it was made in.
+    if (jumpedTo && jumpedTo.type !== type) jumpedTo = undefined;
+    return { queue, current: queue.find(({ card }) => card.id === jumpedTo?.cardId) ?? queue[0] ?? null };
   };
 
   return {
     /** Covers every deck when `deckId` is left out, and every word when `type` is. */
     studySession(deckId?: string, type?: WordType): StudySession {
       const { queue, current } = session(deckId, type);
-      return { current, remaining: queue.length };
+      return { current, remaining: queue.length, canSkip: queue.length > 1 };
     },
 
     /** Call when the learner leaves the study screen: the next session starts in the normal order. */
@@ -121,7 +125,7 @@ export function studyOperations(store: Store, random: () => number) {
       const { queue, current } = session(deckId, type);
       const others = queue.filter((asked) => asked !== current);
       if (others.length === 0) return;
-      jumpedTo = others[Math.floor(random() * others.length)].card.id;
+      jumpedTo = { cardId: others[Math.floor(random() * others.length)].card.id, type };
       store.changed();
     },
 

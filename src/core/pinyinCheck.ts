@@ -33,6 +33,10 @@ interface Syllable {
 
 /** The syllables of a card's pinyin, however it is spaced. */
 function cardSyllables(cardPinyin: string): Syllable[] {
+  // The learner may have written the card with tone numbers.
+  if (/\d/.test(cardPinyin)) {
+    return typedSyllables(cardPinyin).map((s) => ({ ...s, tone: /^[1-4]$/.test(s.tone) ? s.tone : "" }));
+  }
   return (cardPinyin.toLowerCase().normalize("NFC").match(/\p{L}+/gu) ?? []).flatMap((word) => {
     // One entry per letter, so a tone stays with its syllable after the split.
     const characters = [...word].map((character) => {

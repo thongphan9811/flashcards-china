@@ -109,3 +109,20 @@ describe("skipping in a session of one word type", () => {
     expect(app.studySession(undefined, "n").remaining).toBe(2);
   });
 });
+
+describe("changing the word type after skipping", () => {
+  it("returns to the normal order, also after switching back", () => {
+    const { app, deckId, setRoll, clock } = setup();
+    for (const hanzi of ["书", "水"]) {
+      expectOk(app.addCard(deckId, { hanzi, meaning: hanzi, wordTypes: ["n"] }));
+      clock.advance(1000);
+    }
+    const front = (type?: "n" | "v") => app.studySession(undefined, type).current?.card.hanzi;
+    setRoll(0);
+    app.skipCard();
+    expect(front()).toBe("水");
+
+    expect(front("n")).toBe("书");
+    expect(front()).toBe("书");
+  });
+});
