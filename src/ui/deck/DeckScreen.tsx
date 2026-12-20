@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useApp } from "../useApp";
 import { AddCardForm } from "./AddCardForm";
+import { BulkPaste } from "./BulkPaste";
 import { CardSection } from "./CardSection";
 
 export function DeckScreen({ deckId }: { deckId: string }) {
@@ -22,6 +23,7 @@ export function DeckScreen({ deckId }: { deckId: string }) {
             <p className="text-sm text-stone-500">{deck.wordCount} từ</p>
           </header>
           <AddCardForm key={deck.id} app={app} deckId={deck.id} />
+          <BulkPaste key={`paste-${deck.id}`} app={app} deckId={deck.id} />
           <CardSection key={`cards-${deck.id}`} app={app} deckId={deck.id} />
         </>
       ) : (

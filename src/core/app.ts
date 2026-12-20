@@ -2,6 +2,7 @@ import { cardEditingOperations } from "./cardEditing";
 import { cardOperations } from "./cards";
 import type { Clock } from "./clock";
 import { deckOperations } from "./decks";
+import { pasteOperations } from "./paste";
 import type { Storage } from "./storage";
 import { createStore } from "./store";
 
@@ -14,6 +15,7 @@ export function createApp({ storage, clock }: { storage: Storage; clock: Clock }
     ...deckOperations(store),
     ...cardOperations(store),
     ...cardEditingOperations(store),
+    ...pasteOperations(store),
   };
 }
 
