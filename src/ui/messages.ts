@@ -1,3 +1,4 @@
+import type { CardEditError } from "@/core/cardEditing";
 import type { CardError } from "@/core/cards";
 import type { DeckError } from "@/core/decks";
 
@@ -11,4 +12,9 @@ export const cardErrorMessages: Record<CardError, string> = {
   "hanzi-required": "Hãy nhập chữ Hán.",
   "meaning-required": "Hãy nhập nghĩa tiếng Việt.",
   duplicate: "Từ này đã có trong bộ thẻ.",
+};
+
+export const cardEditErrorMessages: Record<CardEditError, string> = {
+  ...cardErrorMessages,
+  "card-not-found": "Không tìm thấy thẻ này.",
 };

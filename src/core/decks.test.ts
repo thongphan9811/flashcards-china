@@ -48,3 +48,25 @@ describe("decks", () => {
     expect(app.listDecks().map((deck) => deck.name)).toEqual(["HSK 1"]);
   });
 });
+
+describe("deleting a deck", () => {
+  it("removes the deck and its cards, leaving other decks alone", () => {
+    const { app, reload } = setup();
+    const { id } = expectOk(app.createDeck("HSK 1"));
+    const other = expectOk(app.createDeck("HSK 2"));
+    expectOk(app.addCard(id, { hanzi: "书", meaning: "sách" }));
+    expectOk(app.addCard(other.id, { hanzi: "水", meaning: "nước" }));
+
+    expectOk(app.deleteDeck(id));
+
+    expect(reload().listDecks()).toMatchObject([{ id: other.id, wordCount: 1 }]);
+    expect(reload().listCards(id)).toEqual([]);
+    expect(reload().listCards(other.id)).toHaveLength(1);
+  });
+
+  it("refuses a deck that does not exist", () => {
+    const { app } = setup();
+
+    expect(app.deleteDeck("missing")).toEqual({ ok: false, error: "deck-not-found" });
+  });
+});

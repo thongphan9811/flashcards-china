@@ -4,11 +4,11 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A row can be edited in place, and editing keeps the card's review history
-- [ ] Editing cannot empty a required field or create a duplicate in the deck
-- [ ] The table can be searched
-- [ ] Deleting a card shows a short Undo that restores the card and its review history
-- [ ] Deleting a deck asks for confirmation and removes its cards
-- [ ] Behaviour is tested through the app core
+- [x] A row can be edited in place, and editing keeps the card's review history
+- [x] Editing cannot empty a required field or create a duplicate in the deck
+- [x] The table can be searched
+- [x] Deleting a card shows a short Undo that restores the card and its review history
+- [x] Deleting a deck asks for confirmation and removes its cards
+- [x] Behaviour is tested through the app core

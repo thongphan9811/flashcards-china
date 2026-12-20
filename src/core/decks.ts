@@ -36,6 +36,18 @@ export function deckOperations(store: Store) {
       return { ok: true, value: renamed };
     },
 
+    /** Removes the deck together with all its cards. */
+    deleteDeck(deckId: string): Result<Deck, DeckError> {
+      const deck = store.read().decks.find((d) => d.id === deckId);
+      if (!deck) return { ok: false, error: "deck-not-found" };
+      store.write((data) => ({
+        ...data,
+        decks: data.decks.filter((d) => d.id !== deckId),
+        cards: data.cards.filter((card) => card.deckId !== deckId),
+      }));
+      return { ok: true, value: deck };
+    },
+
     listDecks: summaries,
 
     getDeck(deckId: string): DeckSummary | undefined {
