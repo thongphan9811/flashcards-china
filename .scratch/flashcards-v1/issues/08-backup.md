@@ -4,10 +4,10 @@
 
 **Blocked by:** 06, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Export produces one versioned file with decks, cards, review states, settings and study activity
-- [ ] Import asks for confirmation, then replaces all data without merging
-- [ ] An invalid file is rejected and existing data is unchanged
-- [ ] An export followed by an import restores the same state
-- [ ] Behaviour is tested through the app core
+- [x] Export produces one versioned file with decks, cards, review states, settings and study activity
+- [x] Import asks for confirmation, then replaces all data without merging
+- [x] An invalid file is rejected and existing data is unchanged
+- [x] An export followed by an import restores the same state
+- [x] Behaviour is tested through the app core

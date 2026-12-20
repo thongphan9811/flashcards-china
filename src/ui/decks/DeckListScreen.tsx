@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BackupSection } from "../backup/BackupSection";
 import { NewWordLimitForm } from "../settings/NewWordLimitForm";
 import { primaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
@@ -36,6 +37,7 @@ export function DeckListScreen() {
         </ul>
       )}
       <NewWordLimitForm app={app} />
+      <BackupSection app={app} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ Chinese-Vietnamese spaced repetition, Vietnamese interface, data kept in the bro
   - `ui/study/`: the flip-card session (`/study`, `/decks/[deckId]/study`).
 - Scheduling: `core/study.ts` (session, rating, sibling rule, daily new-word limit; `sessionQueue` also drives due counts) over `scheduling.ts` (ts-fsrs). The limit is set in `core/settings.ts` and `ui/settings/`. Per-day counts are in `AppData.studyDays`; `localDate.ts` gives local days.
 - Streak: `core/streak.ts`. `store.write` calls `trackStreak`, which records the next day with something to study while that data still exists. Do not derive past days from current cards, and do not save around `store.write`.
+- Backup: `core/backup.ts` (versioned file) with `core/backupData.ts` (validation); `ui/backup/`. A new persisted field must be added to the validation, and decide what files without it mean.
 - `src/app/`: routes only; each page renders one screen from `src/ui`.
 
 ## Conventions
