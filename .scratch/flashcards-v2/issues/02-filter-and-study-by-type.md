@@ -4,10 +4,10 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The card table can be filtered by type, combined with text search
-- [ ] A session can be limited to one type, within one deck or across all decks
-- [ ] A word with several types appears under each; a word without a type appears only under All
-- [ ] The daily new-word limit is still shared across everything, and the sibling rule still applies
-- [ ] Behaviour is tested through the app core
+- [x] The card table can be filtered by type, combined with text search
+- [x] A session can be limited to one type, within one deck or across all decks
+- [x] A word with several types appears under each; a word without a type appears only under All
+- [x] The daily new-word limit is still shared across everything, and the sibling rule still applies
+- [x] Behaviour is tested through the app core

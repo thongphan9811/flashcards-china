@@ -2,7 +2,7 @@ import { isDuplicate, trimCardInput, type CardError, type CardInput } from "./ca
 import { suggestPinyin } from "./pinyin";
 import type { Result } from "./result";
 import type { Store } from "./store";
-import type { Card } from "./types";
+import type { Card, WordType } from "./types";
 
 export type CardEditError = CardError | "card-not-found";
 
@@ -24,10 +24,17 @@ function matches(card: Card, query: string): boolean {
 
 export function cardEditingOperations(store: Store) {
   return {
-    /** The deck's cards containing `query` in any text column; all of them when it is blank. */
-    searchCards(deckId: string, query: string): Card[] {
+    /**
+     * The deck's cards containing `query` in any text column (all of them when it
+     * is blank), limited to those of `type` when one is given.
+     */
+    searchCards(deckId: string, query: string, type?: WordType): Card[] {
       const wanted = fold(query.trim());
-      return store.read().cards.filter((card) => card.deckId === deckId && matches(card, wanted));
+      return store
+        .read()
+        .cards.filter(
+          (card) => card.deckId === deckId && (!type || card.wordTypes.includes(type)) && matches(card, wanted),
+        );
     },
 
     updateCard(cardId: string, input: CardInput): Result<Card, CardEditError> {

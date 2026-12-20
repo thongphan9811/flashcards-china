@@ -3,20 +3,23 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { StudyError } from "@/core/study";
+import type { WordType } from "@/core/types";
 import { studyErrorMessages } from "../messages";
 import { errorClass } from "../styles";
+import { TypeFilter } from "../TypeFilter";
 import { useApp } from "../useApp";
 import { StudyCardView } from "./StudyCardView";
 
-/** Studies one deck, or every deck when `deckId` is left out. */
+/** Studies one deck, or every deck when `deckId` is left out; either can be narrowed to one word type. */
 export function StudyScreen({ deckId }: { deckId?: string }) {
   const app = useApp();
   const [error, setError] = useState<StudyError | null>(null);
+  const [type, setType] = useState<WordType>();
   if (!app) return <p className="text-stone-500">Đang tải…</p>;
 
   const deck = deckId ? app.getDeck(deckId) : undefined;
   if (deckId && !deck) return <p>Không tìm thấy bộ thẻ này.</p>;
-  const { current, remaining } = app.studySession(deckId);
+  const { current, remaining } = app.studySession(deckId, type);
 
   return (
     <div className="flex flex-col gap-4">
@@ -27,6 +30,7 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
         <h1 className="min-w-0 truncate text-xl font-semibold">{deck ? deck.name : "Tất cả bộ thẻ"}</h1>
         <p className="shrink-0 text-sm text-stone-500">Còn {remaining} thẻ</p>
       </header>
+      <TypeFilter value={type} onChange={setType} />
       {error && (
         <p role="alert" className={errorClass}>
           {studyErrorMessages[error]}
@@ -43,6 +47,8 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
             setError(result.ok ? null : result.error);
           }}
         />
+      ) : type ? (
+        <p>Không còn từ loại {type} nào để học lúc này.</p>
       ) : (
         <p>
           Bạn đã học xong. Hẹn gặp lại!

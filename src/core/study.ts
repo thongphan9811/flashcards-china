@@ -2,7 +2,7 @@ import { localDate, nextLocalDate } from "./localDate";
 import type { Result } from "./result";
 import { isDue, review, type Rating } from "./scheduling";
 import type { Store } from "./store";
-import type { AppData, Card, Direction, LocalDate, StudyDay } from "./types";
+import type { AppData, Card, Direction, LocalDate, StudyDay, WordType } from "./types";
 
 export type { Rating } from "./scheduling";
 
@@ -46,9 +46,15 @@ function directionToAsk(card: Card, now: Date): Direction | undefined {
 /**
  * What a session would ask, in order, at most once per word: whatever is due
  * (longest waiting first), then new words up to what is left of today's limit,
- * then short steps not quite due. Covers every deck when `deckId` is left out.
+ * then short steps not quite due. Covers every deck when `deckId` is left out, and
+ * every word, typed or not, when `type` is.
  */
-export function sessionQueue({ cards, studyDays, settings }: AppData, now: Date, deckId?: string): StudyCard[] {
+export function sessionQueue(
+  { cards, studyDays, settings }: AppData,
+  now: Date,
+  deckId?: string,
+  type?: WordType,
+): StudyCard[] {
   // The limit counts words met today in any deck.
   let newWordsLeft = settings.newWordsPerDay - (studyDays[localDate(now)]?.newWords ?? 0);
 
@@ -60,7 +66,7 @@ export function sessionQueue({ cards, studyDays, settings }: AppData, now: Date,
   };
 
   return cards
-    .filter((card) => !deckId || card.deckId === deckId)
+    .filter((card) => (!deckId || card.deckId === deckId) && (!type || card.wordTypes.includes(type)))
     .flatMap((card) => {
       const direction = directionToAsk(card, now);
       return direction ? [{ card, direction }] : [];
@@ -90,9 +96,9 @@ export function studyOperations(store: Store) {
   const replaceCard = (cards: Card[], next: Card) => cards.map((card) => (card.id === next.id ? next : card));
 
   return {
-    /** Covers every deck when `deckId` is left out. */
-    studySession(deckId?: string): StudySession {
-      const queue = sessionQueue(store.read(), store.clock.now(), deckId);
+    /** Covers every deck when `deckId` is left out, and every word when `type` is. */
+    studySession(deckId?: string, type?: WordType): StudySession {
+      const queue = sessionQueue(store.read(), store.clock.now(), deckId, type);
       return { current: queue[0] ?? null, remaining: queue.length };
     },
 

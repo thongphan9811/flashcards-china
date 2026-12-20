@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createApp, type App } from "./app";
 import { memoryStorage } from "./storage";
 import { expectOk, fakeClock } from "./testing";
+import type { WordType } from "./types";
 
 const MINUTE = 60_000;
 
@@ -288,5 +289,64 @@ describe("study activity", () => {
       "2026-03-01": { reviews: 1, newWords: 1 },
       "2026-03-02": { reviews: 2, newWords: 1 },
     });
+  });
+});
+
+describe("studying one word type", () => {
+  function typed() {
+    const context = setup();
+    const { app, deckId } = context;
+    const otherId = expectOk(app.createDeck("Du lịch")).id;
+    const addTyped = (hanzi: string, wordTypes: WordType[], deck = deckId) =>
+      expectOk(app.addCard(deck, { hanzi, meaning: hanzi, wordTypes }));
+    addTyped("书", ["n"]);
+    addTyped("学习", ["n", "v"]);
+    addTyped("好", []);
+    addTyped("走", ["v"], otherId);
+    /** Every word a session would ask, answering each Easy. */
+    const studyAll = (deck?: string, type?: WordType) => {
+      const asked: string[] = [];
+      for (let { current } = app.studySession(deck, type); current; { current } = app.studySession(deck, type)) {
+        asked.push(current.card.hanzi);
+        expectOk(app.rateCard(current.card.id, current.direction, "easy"));
+      }
+      return asked;
+    };
+    return { ...context, otherId, studyAll };
+  }
+
+  it("asks only that type, within one deck", () => {
+    const { app, deckId, studyAll } = typed();
+
+    expect(app.studySession(deckId, "v").remaining).toBe(1);
+    expect(studyAll(deckId, "v")).toEqual(["学习"]);
+  });
+
+  it("asks a word under each of its types, in every deck when none is named", () => {
+    expect(typed().studyAll(undefined, "n")).toEqual(["书", "学习"]);
+    expect(typed().studyAll(undefined, "v")).toEqual(["学习", "走"]);
+  });
+
+  it("includes a word without a type only when no type is chosen", () => {
+    expect(typed().studyAll(undefined, "other")).toEqual([]);
+    expect(typed().studyAll()).toEqual(["书", "学习", "好", "走"]);
+  });
+
+  it("shares the daily new-word limit with every other session", () => {
+    const { app, otherId, studyAll } = typed();
+    expectOk(app.setNewWordsPerDay(2));
+
+    expect(studyAll(undefined, "n")).toEqual(["书", "学习"]);
+
+    expect(app.studySession(otherId, "v").remaining).toBe(0);
+    expect(app.studySession().remaining).toBe(0);
+  });
+
+  it("holds the other direction of a word shown in any session", () => {
+    const { app, studyAll } = typed();
+    studyAll(undefined, "v");
+
+    expect(app.studySession(undefined, "n").current?.card.hanzi).toBe("书");
+    expect(app.studySession(undefined, "v").remaining).toBe(0);
   });
 });

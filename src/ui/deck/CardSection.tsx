@@ -3,18 +3,20 @@
 import { useState } from "react";
 import type { App } from "@/core/app";
 import type { DeletedCard } from "@/core/cardEditing";
-import type { Card } from "@/core/types";
+import type { Card, WordType } from "@/core/types";
 import { nextReviewLabel } from "../messages";
 import { inputClass } from "../styles";
+import { TypeFilter } from "../TypeFilter";
 import { CardTable } from "./CardTable";
 import { UndoDelete } from "./UndoDelete";
 
-/** The deck's card table, with its search box and the Undo for a deleted card. */
+/** The deck's card table, with its search box, type filter and the Undo for a deleted card. */
 export function CardSection({ app, deckId }: { app: App; deckId: string }) {
   const [query, setQuery] = useState("");
+  const [type, setType] = useState<WordType>();
   const [deleted, setDeleted] = useState<DeletedCard | null>(null);
   const total = app.listCards(deckId).length;
-  const cards = app.searchCards(deckId, query);
+  const cards = app.searchCards(deckId, query, type);
   const nextReviews = app.nextReviews(deckId);
 
   function remove(card: Card) {
@@ -25,15 +27,18 @@ export function CardSection({ app, deckId }: { app: App; deckId: string }) {
   return (
     <div className="flex flex-col gap-3">
       {total > 0 && (
-        <input
-          type="search"
-          aria-label="Tìm trong bộ thẻ"
-          placeholder="Tìm trong bộ thẻ"
-          autoCapitalize="none"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className={inputClass}
-        />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input
+            type="search"
+            aria-label="Tìm trong bộ thẻ"
+            placeholder="Tìm trong bộ thẻ"
+            autoCapitalize="none"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className={inputClass}
+          />
+          <TypeFilter value={type} onChange={setType} />
+        </div>
       )}
       {cards.length > 0 ? (
         <CardTable

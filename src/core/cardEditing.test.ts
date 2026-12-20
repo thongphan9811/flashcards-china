@@ -180,3 +180,19 @@ describe("searching the table", () => {
     expect(find("好")).toEqual(["你好"]);
   });
 });
+
+describe("filtering the table by type", () => {
+  it("shows the words of that type, narrowed by any search text", () => {
+    const { app, deckId } = setup();
+    app.addCard(deckId, { hanzi: "书", meaning: "sách", wordTypes: ["n"] });
+    app.addCard(deckId, { hanzi: "学习", meaning: "học tập", wordTypes: ["n", "v"] });
+    app.addCard(deckId, { hanzi: "好", meaning: "tốt" });
+    const find = (query: string, type?: "n" | "v") => app.searchCards(deckId, query, type).map((card) => card.hanzi);
+
+    expect(find("", "n")).toEqual(["书", "学习"]);
+    expect(find("", "v")).toEqual(["学习"]);
+    expect(find("sach", "n")).toEqual(["书"]);
+    expect(find("tot", "n")).toEqual([]);
+    expect(find("")).toEqual(["书", "学习", "好"]);
+  });
+});
