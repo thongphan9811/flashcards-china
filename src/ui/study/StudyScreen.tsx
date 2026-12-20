@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { StudyError } from "@/core/study";
 import type { WordType } from "@/core/types";
 import { studyErrorMessages } from "../messages";
@@ -15,6 +15,7 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
   const app = useApp();
   const [error, setError] = useState<StudyError | null>(null);
   const [type, setType] = useState<WordType>();
+  useEffect(() => app?.endSession, [app]);
   if (!app) return <p className="text-stone-500">Đang tải…</p>;
 
   const deck = deckId ? app.getDeck(deckId) : undefined;
@@ -42,6 +43,12 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
           key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
           studyCard={current}
           onShow={app.showCard}
+          onCheck={app.checkPinyin}
+          canSkip={remaining > 1}
+          onSkip={() => {
+            app.skipCard(deckId, type);
+            setError(null);
+          }}
           onRate={(rating) => {
             const result = app.rateCard(current.card.id, current.direction, rating);
             setError(result.ok ? null : result.error);

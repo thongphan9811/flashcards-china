@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { App } from "@/core/app";
 import type { Rating, StudyCard } from "@/core/study";
-import { primaryButtonClass, secondaryButtonClass } from "../styles";
+import { inputClass, primaryButtonClass, secondaryButtonClass } from "../styles";
+import { PinyinMarks } from "./PinyinMarks";
 
 const ratings: { value: Rating; label: string }[] = [
   { value: "again", label: "Quên" },
@@ -15,11 +16,16 @@ const ratings: { value: Rating; label: string }[] = [
 interface Props {
   studyCard: StudyCard;
   onShow: App["showCard"];
+  onCheck: App["checkPinyin"];
   onRate: (rating: Rating) => void;
+  /** False when this is the only card left. */
+  canSkip: boolean;
+  onSkip: () => void;
 }
 
-export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }: Props) {
+export function StudyCardView({ studyCard: { card, direction }, onShow, onCheck, onRate, canSkip, onSkip }: Props) {
   const [flipped, setFlipped] = useState(false);
+  const [typed, setTyped] = useState("");
   useEffect(() => onShow(card.id, direction), [onShow, card.id, direction]);
 
   const recognise = direction === "recognise";
@@ -43,6 +49,7 @@ export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }
               </p>
             )}
             <p className="text-xl">{card.pinyin}</p>
+            {typed.trim() && <PinyinMarks syllables={onCheck(card.pinyin, typed)} />}
             {recognise && <p className="text-2xl">{card.meaning}</p>}
             {card.wordTypes.length > 0 && <p className="text-stone-600">Loại từ: {card.wordTypes.join(", ")}</p>}
             {card.example && (
@@ -62,10 +69,36 @@ export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }
           ))}
         </div>
       ) : (
-        <button type="button" onClick={() => setFlipped(true)} className={`${primaryButtonClass} py-3`}>
-          Lật thẻ
-        </button>
+        <>
+          <input
+            type="text"
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter also confirms a Chinese or Vietnamese input method's composition;
+              // Safari reports that one only as key code 229.
+              if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
+              // Otherwise the same key press reaches whatever is focused next.
+              event.preventDefault();
+              setFlipped(true);
+            }}
+            aria-label="Gõ pinyin (không bắt buộc)"
+            placeholder="Gõ pinyin, ví dụ: shen3 he2"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            className={inputClass}
+          />
+          <button type="button" onClick={() => setFlipped(true)} className={`${primaryButtonClass} py-3`}>
+            Lật thẻ
+          </button>
+        </>
       )}
+      <button type="button" onClick={onSkip} disabled={!canSkip} className={`${secondaryButtonClass} disabled:opacity-50`}>
+        Bỏ qua
+      </button>
     </div>
   );
 }
