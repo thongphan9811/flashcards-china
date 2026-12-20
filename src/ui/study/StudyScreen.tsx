@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { StudyError } from "@/core/study";
+import { studyErrorMessages } from "../messages";
+import { errorClass } from "../styles";
+import { useApp } from "../useApp";
+import { StudyCardView } from "./StudyCardView";
+
+/** Studies one deck, or every deck when `deckId` is left out. */
+export function StudyScreen({ deckId }: { deckId?: string }) {
+  const app = useApp();
+  const [error, setError] = useState<StudyError | null>(null);
+  if (!app) return <p className="text-stone-500">Đang tải…</p>;
+
+  const deck = deckId ? app.getDeck(deckId) : undefined;
+  if (deckId && !deck) return <p>Không tìm thấy bộ thẻ này.</p>;
+  const { current, remaining } = app.studySession(deckId);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Link href={deck ? `/decks/${deck.id}` : "/"} className="self-start text-sm text-red-700 underline">
+        ← Dừng học
+      </Link>
+      <header className="flex items-baseline justify-between gap-3">
+        <h1 className="min-w-0 truncate text-xl font-semibold">{deck ? deck.name : "Tất cả bộ thẻ"}</h1>
+        <p className="shrink-0 text-sm text-stone-500">Còn {remaining} thẻ</p>
+      </header>
+      {error && (
+        <p role="alert" className={errorClass}>
+          {studyErrorMessages[error]}
+        </p>
+      )}
+      {current ? (
+        <StudyCardView
+          // A new key for every question, so it starts face down.
+          key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
+          studyCard={current}
+          onShow={app.showCard}
+          onRate={(rating) => {
+            const result = app.rateCard(current.card.id, current.direction, rating);
+            setError(result.ok ? null : result.error);
+          }}
+        />
+      ) : (
+        <p>Bạn đã học xong. Hẹn gặp lại!</p>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
-import type { Card } from "@/core/types";
+import type { CardFields } from "@/core/cards";
 
-export const columns: { key: keyof Card; label: string; lang?: string; className?: string }[] = [
+export const columns: { key: keyof CardFields; label: string; lang?: string; className?: string }[] = [
   { key: "hanzi", label: "Chữ Hán", lang: "zh-Hans", className: "text-xl" },
   { key: "pinyin", label: "Pinyin" },
   { key: "meaning", label: "Nghĩa" },

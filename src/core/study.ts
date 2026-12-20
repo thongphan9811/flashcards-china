@@ -1,0 +1,139 @@
+import { localDate, nextLocalDate } from "./localDate";
+import type { Result } from "./result";
+import { isDue, review, type Rating } from "./scheduling";
+import type { Store } from "./store";
+import type { Card, Direction, LocalDate, StudyDay } from "./types";
+
+export type { Rating } from "./scheduling";
+
+export interface StudyCard {
+  card: Card;
+  direction: Direction;
+}
+
+export interface StudySession {
+  /** `null` when there is nothing left to study. */
+  current: StudyCard | null;
+  /** Cards left, including the current one. */
+  remaining: number;
+}
+
+export type StudyError = "card-not-found" | "sibling-held";
+
+/** `"new"` before the first rating; `"today"` when it is already due. */
+export type NextReview = "new" | "today" | LocalDate;
+
+const DIRECTIONS: Direction[] = ["recognise", "recall"];
+
+const isNewWord = (card: Card) => DIRECTIONS.every((direction) => !card.reviews?.[direction]);
+
+/** Whether the other direction was already shown on this day. */
+const isHeld = (card: Card, direction: Direction, today: LocalDate) =>
+  card.shown?.on === today && card.shown.direction !== direction;
+
+/** The one direction of this word to ask now, if any. */
+function directionToAsk(card: Card, now: Date): Direction | undefined {
+  const open = DIRECTIONS.filter((direction) => !isHeld(card, direction, localDate(now)));
+  if (isNewWord(card)) return open[0];
+
+  // A direction never studied goes first, so a hard sibling cannot keep it waiting.
+  const unstudied = open.find((direction) => !card.reviews?.[direction]);
+  if (unstudied) return unstudied;
+
+  return open
+    .filter((direction) => isDue(card.reviews![direction]!, now))
+    .sort((a, b) => card.reviews![a]!.dueAt.localeCompare(card.reviews![b]!.dueAt))[0];
+}
+
+/**
+ * What a session would ask, in order, at most once per word: whatever is due
+ * (longest waiting first), then new words, then short steps not quite due.
+ */
+export function sessionQueue(cards: Card[], now: Date): StudyCard[] {
+  const rank = ({ card, direction }: StudyCard): [number, string] => {
+    const state = card.reviews?.[direction];
+    if (!state) return [1, card.createdAt];
+    const early = state.scheduledDays < 1 && Date.parse(state.dueAt) > now.getTime();
+    return [early ? 2 : 0, state.dueAt];
+  };
+
+  return cards
+    .flatMap((card) => {
+      const direction = directionToAsk(card, now);
+      return direction ? [{ card, direction }] : [];
+    })
+    .sort((a, b) => {
+      const [groupA, timeA] = rank(a);
+      const [groupB, timeB] = rank(b);
+      return groupA - groupB || timeA.localeCompare(timeB);
+    });
+}
+
+export function studyOperations(store: Store) {
+  const findCard = (cardId: string) => store.read().cards.find((card) => card.id === cardId);
+  const replaceCard = (cards: Card[], next: Card) => cards.map((card) => (card.id === next.id ? next : card));
+
+  return {
+    /** Covers every deck when `deckId` is left out. */
+    studySession(deckId?: string): StudySession {
+      const cards = store.read().cards.filter((card) => !deckId || card.deckId === deckId);
+      const queue = sessionQueue(cards, store.clock.now());
+      return { current: queue[0] ?? null, remaining: queue.length };
+    },
+
+    /** Call when a question is put in front of the learner: it holds the sibling for the day. */
+    showCard(cardId: string, direction: Direction): void {
+      const today = localDate(store.clock.now());
+      const card = findCard(cardId);
+      // The first direction shown in a day wins; showing it again writes nothing.
+      if (!card || card.shown?.on === today) return;
+      const shown = { ...card, shown: { on: today, direction } };
+      store.write((data) => ({ ...data, cards: replaceCard(data.cards, shown) }));
+    },
+
+    rateCard(cardId: string, direction: Direction, rating: Rating): Result<Card, StudyError> {
+      const now = store.clock.now();
+      const today = localDate(now);
+      const card = findCard(cardId);
+      if (!card) return { ok: false, error: "card-not-found" };
+      if (isHeld(card, direction, today)) return { ok: false, error: "sibling-held" };
+
+      const rated: Card = {
+        ...card,
+        shown: { on: today, direction },
+        reviews: { ...card.reviews, [direction]: review(card.reviews?.[direction], rating, now) },
+      };
+      store.write((data) => {
+        const day: StudyDay = data.studyDays[today] ?? { reviews: 0, newWords: 0 };
+        return {
+          ...data,
+          cards: replaceCard(data.cards, rated),
+          studyDays: {
+            ...data.studyDays,
+            [today]: { reviews: day.reviews + 1, newWords: day.newWords + (isNewWord(card) ? 1 : 0) },
+          },
+        };
+      });
+      return { ok: true, value: rated };
+    },
+
+    /** The first day either direction can be asked again. */
+    nextReview(cardId: string): NextReview {
+      const card = findCard(cardId);
+      if (!card || isNewWord(card)) return "new";
+      const now = store.clock.now();
+      const today = localDate(now);
+
+      const days = DIRECTIONS.map((direction) => {
+        const state = card.reviews?.[direction];
+        const due = !state || isDue(state, now) ? today : localDate(new Date(state.dueAt));
+        return isHeld(card, direction, today) && due === today ? nextLocalDate(now) : due;
+      }).sort();
+      return days[0] === today ? "today" : days[0];
+    },
+
+    studyActivity(): Record<LocalDate, StudyDay> {
+      return store.read().studyDays;
+    },
+  };
+}

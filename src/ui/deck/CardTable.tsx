@@ -3,7 +3,7 @@ import { CardRow } from "./CardRow";
 import { columns } from "./columns";
 
 /** A table on wide screens; on phones each row stacks into a labelled block. */
-export function CardTable({ cards }: { cards: Card[] }) {
+export function CardTable({ cards, nextReview }: { cards: Card[]; nextReview: (card: Card) => string }) {
   if (cards.length === 0) return <p className="text-stone-500">Bộ thẻ này chưa có từ nào.</p>;
 
   return (
@@ -15,11 +15,14 @@ export function CardTable({ cards }: { cards: Card[] }) {
               {column.label}
             </th>
           ))}
+          <th scope="col" className="px-2 py-2 font-medium">
+            Ôn tiếp theo
+          </th>
         </tr>
       </thead>
       <tbody className="flex flex-col gap-3 sm:table-row-group">
         {cards.map((card) => (
-          <CardRow key={card.id} card={card} />
+          <CardRow key={card.id} card={card} nextReview={nextReview(card)} />
         ))}
       </tbody>
     </table>

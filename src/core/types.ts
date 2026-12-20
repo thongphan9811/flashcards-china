@@ -15,14 +15,45 @@ export interface Card {
   /** Empty string when not recorded. */
   example: string;
   createdAt: string;
+  /** Absent until the first rating. */
+  reviews?: Partial<Record<Direction, ReviewState>>;
+  /** The direction last shown; it holds the other one back for that day. */
+  shown?: { on: LocalDate; direction: Direction };
+}
+
+/** `recognise`: hanzi to meaning. `recall`: meaning to hanzi. */
+export type Direction = "recognise" | "recall";
+
+/** A calendar day in the learner's local time, as `YYYY-MM-DD`. */
+export type LocalDate = string;
+
+/** The scheduler's memory of one direction of a card, with times as ISO strings. */
+export interface ReviewState {
+  dueAt: string;
+  lastReviewAt: string | null;
+  stability: number;
+  difficulty: number;
+  state: 0 | 1 | 2 | 3;
+  scheduleStatus: "new" | "learning" | "review";
+  scheduledDays: number;
+  learningStep: number;
+  reps: number;
+  lapses: number;
+}
+
+export interface StudyDay {
+  reviews: number;
+  /** Words rated for the first time that day. */
+  newWords: number;
 }
 
 /** Everything the app persists. */
 export interface AppData {
   decks: Deck[];
   cards: Card[];
+  studyDays: Record<LocalDate, StudyDay>;
 }
 
 export function emptyData(): AppData {
-  return { decks: [], cards: [] };
+  return { decks: [], cards: [], studyDays: {} };
 }
