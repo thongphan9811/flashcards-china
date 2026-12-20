@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "./app";
 import { memoryStorage } from "./storage";
 import { expectOk, fakeClock } from "./testing";
-import type { Card } from "./types";
 
 function setup() {
   const storage = memoryStorage();
