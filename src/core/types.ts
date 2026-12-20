@@ -47,13 +47,18 @@ export interface StudyDay {
   newWords: number;
 }
 
+export interface Settings {
+  newWordsPerDay: number;
+}
+
 /** Everything the app persists. */
 export interface AppData {
   decks: Deck[];
   cards: Card[];
   studyDays: Record<LocalDate, StudyDay>;
+  settings: Settings;
 }
 
 export function emptyData(): AppData {
-  return { decks: [], cards: [], studyDays: {} };
+  return { decks: [], cards: [], studyDays: {}, settings: { newWordsPerDay: 10 } };
 }

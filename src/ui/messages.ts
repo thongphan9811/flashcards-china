@@ -2,6 +2,7 @@ import type { CardEditError } from "@/core/cardEditing";
 import type { CardError } from "@/core/cards";
 import type { DeckError } from "@/core/decks";
 import type { PasteProblem } from "@/core/paste";
+import type { SettingsError } from "@/core/settings";
 import type { NextReview, StudyError } from "@/core/study";
 
 export const deckErrorMessages: Record<DeckError, string> = {
@@ -32,6 +33,10 @@ export const pasteProblemMessages: Record<PasteProblem, string> = {
 export const studyErrorMessages: Record<StudyError, string> = {
   "card-not-found": "Không tìm thấy thẻ này.",
   "sibling-held": "Chiều còn lại của từ này đã được hỏi hôm nay.",
+};
+
+export const settingsErrorMessages: Record<SettingsError, string> = {
+  "limit-invalid": "Hãy nhập một số nguyên từ 0 trở lên.",
 };
 
 export function nextReviewLabel(next: NextReview): string {

@@ -4,10 +4,10 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The default is 10 new words a day, counted in words (not directions) across all decks
-- [ ] Ending and restarting a session does not reset the day's count
-- [ ] The learner can change the limit, and it survives a reload
-- [ ] The limit never holds back due reviews
-- [ ] Behaviour is tested through the app core
+- [x] The default is 10 new words a day, counted in words (not directions) across all decks
+- [x] Ending and restarting a session does not reset the day's count
+- [x] The learner can change the limit, and it survives a reload
+- [x] The limit never holds back due reviews
+- [x] Behaviour is tested through the app core

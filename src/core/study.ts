@@ -2,7 +2,7 @@ import { localDate, nextLocalDate } from "./localDate";
 import type { Result } from "./result";
 import { isDue, review, type Rating } from "./scheduling";
 import type { Store } from "./store";
-import type { Card, Direction, LocalDate, StudyDay } from "./types";
+import type { AppData, Card, Direction, LocalDate, StudyDay } from "./types";
 
 export type { Rating } from "./scheduling";
 
@@ -47,9 +47,13 @@ function directionToAsk(card: Card, now: Date): Direction | undefined {
 
 /**
  * What a session would ask, in order, at most once per word: whatever is due
- * (longest waiting first), then new words, then short steps not quite due.
+ * (longest waiting first), then new words up to what is left of today's limit,
+ * then short steps not quite due. Covers every deck when `deckId` is left out.
  */
-export function sessionQueue(cards: Card[], now: Date): StudyCard[] {
+export function sessionQueue({ cards, studyDays, settings }: AppData, now: Date, deckId?: string): StudyCard[] {
+  // The limit counts words met today in any deck.
+  let newWordsLeft = settings.newWordsPerDay - (studyDays[localDate(now)]?.newWords ?? 0);
+
   const rank = ({ card, direction }: StudyCard): [number, string] => {
     const state = card.reviews?.[direction];
     if (!state) return [1, card.createdAt];
@@ -58,6 +62,7 @@ export function sessionQueue(cards: Card[], now: Date): StudyCard[] {
   };
 
   return cards
+    .filter((card) => !deckId || card.deckId === deckId)
     .flatMap((card) => {
       const direction = directionToAsk(card, now);
       return direction ? [{ card, direction }] : [];
@@ -66,7 +71,8 @@ export function sessionQueue(cards: Card[], now: Date): StudyCard[] {
       const [groupA, timeA] = rank(a);
       const [groupB, timeB] = rank(b);
       return groupA - groupB || timeA.localeCompare(timeB);
-    });
+    })
+    .filter(({ card }) => !isNewWord(card) || newWordsLeft-- > 0);
 }
 
 export function studyOperations(store: Store) {
@@ -76,8 +82,7 @@ export function studyOperations(store: Store) {
   return {
     /** Covers every deck when `deckId` is left out. */
     studySession(deckId?: string): StudySession {
-      const cards = store.read().cards.filter((card) => !deckId || card.deckId === deckId);
-      const queue = sessionQueue(cards, store.clock.now());
+      const queue = sessionQueue(store.read(), store.clock.now(), deckId);
       return { current: queue[0] ?? null, remaining: queue.length };
     },
 

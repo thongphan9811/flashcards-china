@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewWordLimitForm } from "../settings/NewWordLimitForm";
 import { primaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
 import { DeckNameForm } from "./DeckNameForm";
@@ -30,6 +31,7 @@ export function DeckListScreen() {
           ))}
         </ul>
       )}
+      <NewWordLimitForm app={app} />
     </div>
   );
 }

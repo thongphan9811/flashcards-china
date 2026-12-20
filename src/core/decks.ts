@@ -13,11 +13,12 @@ export type DeckError = "name-required" | "deck-not-found";
 
 export function deckOperations(store: Store) {
   const summaries = (): DeckSummary[] => {
-    const { decks, cards } = store.read();
+    const data = store.read();
+    const { decks, cards } = data;
     const now = store.clock.now();
     return decks.map((deck) => {
       const own = cards.filter((card) => card.deckId === deck.id);
-      return { ...deck, wordCount: own.length, dueCount: sessionQueue(own, now).length };
+      return { ...deck, wordCount: own.length, dueCount: sessionQueue(data, now, deck.id).length };
     });
   };
 

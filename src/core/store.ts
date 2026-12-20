@@ -18,7 +18,11 @@ export function createStore(storage: Storage, clock: Clock): Store {
   const listeners = new Set<() => void>();
   let version = 0;
   // Defaults first, so data saved by an older version gains newer fields.
-  const read = (): AppData => ({ ...emptyData(), ...storage.load() });
+  const read = (): AppData => {
+    const defaults = emptyData();
+    const saved = storage.load();
+    return { ...defaults, ...saved, settings: { ...defaults.settings, ...saved?.settings } };
+  };
 
   return {
     clock,
