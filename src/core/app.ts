@@ -11,7 +11,16 @@ import { streakOperations } from "./streak";
 import { studyOperations } from "./study";
 
 /** The composition point: each concern adds one line here. */
-export function createApp({ storage, clock }: { storage: Storage; clock: Clock }) {
+export function createApp({
+  storage,
+  clock,
+  random = Math.random,
+}: {
+  storage: Storage;
+  clock: Clock;
+  /** A number in [0, 1); decides which card Skip jumps to. */
+  random?: () => number;
+}) {
   const store = createStore(storage, clock);
   return {
     subscribe: store.subscribe,
@@ -20,7 +29,7 @@ export function createApp({ storage, clock }: { storage: Storage; clock: Clock }
     ...cardOperations(store),
     ...cardEditingOperations(store),
     ...pasteOperations(store),
-    ...studyOperations(store),
+    ...studyOperations(store, random),
     ...settingsOperations(store),
     ...streakOperations(store),
     ...backupOperations(store),

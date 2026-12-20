@@ -9,9 +9,11 @@ export interface Store {
   newId(): string;
   read(): AppData;
   write(change: (data: AppData) => AppData): void;
-  /** Calls `listener` after every write; returns an unsubscribe function. */
+  /** Re-renders subscribers after a change that is not saved. */
+  changed(): void;
+  /** Calls `listener` after every change; returns an unsubscribe function. */
   subscribe(listener: () => void): () => void;
-  /** Goes up on every write. */
+  /** Goes up on every change. */
   version(): number;
 }
 
@@ -26,6 +28,11 @@ export function createStore(storage: Storage, clock: Clock): Store {
     return data.streak ? data : { ...data, streak: streakFromStudyDays(data.studyDays) };
   };
 
+  const changed = () => {
+    version += 1;
+    listeners.forEach((listener) => listener());
+  };
+
   return {
     clock,
     // Not crypto.randomUUID: it is missing on plain-http LAN addresses.
@@ -34,9 +41,9 @@ export function createStore(storage: Storage, clock: Clock): Store {
     write(change) {
       // Every change passes here, which is what lets the streak be trusted later.
       storage.save(trackStreak(change(read()), clock.now()));
-      version += 1;
-      listeners.forEach((listener) => listener());
+      changed();
     },
+    changed,
     subscribe(listener) {
       listeners.add(listener);
       return () => {

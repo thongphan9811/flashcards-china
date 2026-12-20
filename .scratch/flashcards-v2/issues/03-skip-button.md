@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Skip shows a random other card from the current session
-- [ ] The skipped card comes back later in that session
-- [ ] Skipping changes neither schedule, streak nor daily new-word count
-- [ ] Without Skip, the session order is unchanged
-- [ ] Skip is unavailable when only one card is left
-- [ ] The source of randomness is passed into the app core, and behaviour is tested through it
+- [x] Skip shows a random other card from the current session
+- [x] The skipped card comes back later in that session
+- [x] Skipping changes neither schedule, streak nor daily new-word count
+- [x] Without Skip, the session order is unchanged
+- [x] Skip is unavailable when only one card is left
+- [x] The source of randomness is passed into the app core, and behaviour is tested through it

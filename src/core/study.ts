@@ -85,15 +85,38 @@ function nextReviewOf(card: Card, now: Date): NextReview {
   return days[0] === today ? "today" : days[0];
 }
 
-export function studyOperations(store: Store) {
+export function studyOperations(store: Store, random: () => number) {
   const findCard = (cardId: string) => store.read().cards.find((card) => card.id === cardId);
   const replaceCard = (cards: Card[], next: Card) => cards.map((card) => (card.id === next.id ? next : card));
+
+  /** The card Skip jumped to. Not saved: it only reorders what is on screen. */
+  let jumpedTo: string | undefined;
+
+  /** The queue and the card in front: normally the first, unless Skip jumped elsewhere. */
+  const session = (deckId?: string) => {
+    const queue = sessionQueue(store.read(), store.clock.now(), deckId);
+    return { queue, current: queue.find(({ card }) => card.id === jumpedTo) ?? queue[0] ?? null };
+  };
 
   return {
     /** Covers every deck when `deckId` is left out. */
     studySession(deckId?: string): StudySession {
-      const queue = sessionQueue(store.read(), store.clock.now(), deckId);
-      return { current: queue[0] ?? null, remaining: queue.length };
+      const { queue, current } = session(deckId);
+      return { current, remaining: queue.length };
+    },
+
+    /** Call when the learner leaves the study screen: the next session starts in the normal order. */
+    endSession(): void {
+      jumpedTo = undefined;
+    },
+
+    /** Puts a random other card of the session in front, without rating this one. */
+    skipCard(deckId?: string): void {
+      const { queue, current } = session(deckId);
+      const others = queue.filter((asked) => asked !== current);
+      if (others.length === 0) return;
+      jumpedTo = others[Math.floor(random() * others.length)].card.id;
+      store.changed();
     },
 
     /** Call when a question is put in front of the learner: it holds the sibling for the day. */
@@ -118,6 +141,7 @@ export function studyOperations(store: Store) {
         shown: { on: today, direction },
         reviews: { ...card.reviews, [direction]: review(card.reviews?.[direction], rating, now) },
       };
+      jumpedTo = undefined;
       store.write((data) => {
         const day: StudyDay = data.studyDays[today] ?? { reviews: 0, newWords: 0 };
         return {

@@ -16,9 +16,12 @@ interface Props {
   studyCard: StudyCard;
   onShow: App["showCard"];
   onRate: (rating: Rating) => void;
+  /** False when this is the only card left. */
+  canSkip: boolean;
+  onSkip: () => void;
 }
 
-export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }: Props) {
+export function StudyCardView({ studyCard: { card, direction }, onShow, onRate, canSkip, onSkip }: Props) {
   const [flipped, setFlipped] = useState(false);
   useEffect(() => onShow(card.id, direction), [onShow, card.id, direction]);
 
@@ -66,6 +69,9 @@ export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }
           Lật thẻ
         </button>
       )}
+      <button type="button" onClick={onSkip} disabled={!canSkip} className={`${secondaryButtonClass} disabled:opacity-50`}>
+        Bỏ qua
+      </button>
     </div>
   );
 }
