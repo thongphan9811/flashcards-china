@@ -39,6 +39,7 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
           key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
           studyCard={current}
           onShow={app.showCard}
+          onCheck={app.checkPinyin}
           canSkip={remaining > 1}
           onSkip={() => {
             app.skipCard(deckId);

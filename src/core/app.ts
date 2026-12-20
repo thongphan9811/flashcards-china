@@ -4,6 +4,7 @@ import { cardOperations } from "./cards";
 import type { Clock } from "./clock";
 import { deckOperations } from "./decks";
 import { pasteOperations } from "./paste";
+import { pinyinCheckOperations } from "./pinyinCheck";
 import { settingsOperations } from "./settings";
 import type { Storage } from "./storage";
 import { createStore } from "./store";
@@ -29,6 +30,7 @@ export function createApp({
     ...cardOperations(store),
     ...cardEditingOperations(store),
     ...pasteOperations(store),
+    ...pinyinCheckOperations(),
     ...studyOperations(store, random),
     ...settingsOperations(store),
     ...streakOperations(store),
