@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The folder is a Git repository holding a Next.js, React and Tailwind app that builds and lints cleanly
-- [ ] A deck can be created, renamed and listed with its word count
-- [ ] Decks survive a reload
-- [ ] All interface text is in Vietnamese and the screen works at phone width
-- [ ] Deck behaviour is tested through the app core with in-memory storage and a controllable clock
+- [x] The folder is a Git repository holding a Next.js, React and Tailwind app that builds and lints cleanly
+- [x] A deck can be created, renamed and listed with its word count
+- [x] Decks survive a reload
+- [x] All interface text is in Vietnamese and the screen works at phone width
+- [x] Deck behaviour is tested through the app core with in-memory storage and a controllable clock

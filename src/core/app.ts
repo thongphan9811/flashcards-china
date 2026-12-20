@@ -1,0 +1,16 @@
+import type { Clock } from "./clock";
+import { deckOperations } from "./decks";
+import type { Storage } from "./storage";
+import { createStore } from "./store";
+
+/** The composition point: each concern adds one line here. */
+export function createApp({ storage, clock }: { storage: Storage; clock: Clock }) {
+  const store = createStore(storage, clock);
+  return {
+    subscribe: store.subscribe,
+    version: store.version,
+    ...deckOperations(store),
+  };
+}
+
+export type App = ReturnType<typeof createApp>;
