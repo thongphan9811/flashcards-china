@@ -51,14 +51,27 @@ export interface Settings {
   newWordsPerDay: number;
 }
 
+export interface Streak {
+  /** Days studied in the run that ended on `lastDay`. */
+  length: number;
+  lastDay: LocalDate;
+  /**
+   * The first day after `lastDay` with something to study: missing it breaks
+   * the streak. `null` when there is no such day.
+   */
+  dueOn: LocalDate | null;
+}
+
 /** Everything the app persists. */
 export interface AppData {
   decks: Deck[];
   cards: Card[];
   studyDays: Record<LocalDate, StudyDay>;
   settings: Settings;
+  /** `null` until the first review. */
+  streak: Streak | null;
 }
 
 export function emptyData(): AppData {
-  return { decks: [], cards: [], studyDays: {}, settings: { newWordsPerDay: 10 } };
+  return { decks: [], cards: [], studyDays: {}, settings: { newWordsPerDay: 10 }, streak: null };
 }

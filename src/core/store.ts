@@ -1,5 +1,6 @@
 import type { Clock } from "./clock";
 import type { Storage } from "./storage";
+import { streakFromStudyDays, trackStreak } from "./streak";
 import { emptyData, type AppData } from "./types";
 
 /** Shared plumbing handed to every group of operations. */
@@ -21,7 +22,8 @@ export function createStore(storage: Storage, clock: Clock): Store {
   const read = (): AppData => {
     const defaults = emptyData();
     const saved = storage.load();
-    return { ...defaults, ...saved, settings: { ...defaults.settings, ...saved?.settings } };
+    const data: AppData = { ...defaults, ...saved, settings: { ...defaults.settings, ...saved?.settings } };
+    return data.streak ? data : { ...data, streak: streakFromStudyDays(data.studyDays) };
   };
 
   return {
@@ -30,7 +32,8 @@ export function createStore(storage: Storage, clock: Clock): Store {
     newId: () => `${clock.now().getTime().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     read,
     write(change) {
-      storage.save(change(read()));
+      // Every change passes here, which is what lets the streak be trusted later.
+      storage.save(trackStreak(change(read()), clock.now()));
       version += 1;
       listeners.forEach((listener) => listener());
     },

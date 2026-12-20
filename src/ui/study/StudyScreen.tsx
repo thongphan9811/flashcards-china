@@ -44,7 +44,10 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
           }}
         />
       ) : (
-        <p>Bạn đã học xong. Hẹn gặp lại!</p>
+        <p>
+          Bạn đã học xong. Hẹn gặp lại!
+          {app.dailyStreak() > 0 && ` Chuỗi ngày học: ${app.dailyStreak()} ngày.`}
+        </p>
       )}
     </div>
   );

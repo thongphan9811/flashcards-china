@@ -12,10 +12,14 @@ export function DeckListScreen() {
   if (!app) return <p className="text-stone-500">Đang tải…</p>;
   const decks = app.listDecks();
   const due = app.studySession().remaining;
+  const streak = app.dailyStreak();
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Bộ thẻ của bạn</h1>
+      <header>
+        <h1 className="text-2xl font-semibold">Bộ thẻ của bạn</h1>
+        <p className="text-sm text-stone-500">Chuỗi ngày học: {streak} ngày</p>
+      </header>
       {due > 0 && (
         <Link href="/study" className={`${primaryButtonClass} self-start`}>
           Học tất cả ({due})
