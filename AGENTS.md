@@ -15,6 +15,8 @@ Chinese-Vietnamese spaced repetition, Vietnamese interface, data kept in the bro
 - `src/ui/`: client components, one folder per screen area. `useApp.ts` gives screens the core.
   - `ui/decks/`: deck list (`/`); per-deck controls belong in `DeckRow`.
   - `ui/deck/`: one deck (`/decks/[deckId]`). `DeckScreen` composes the sections; the card table is `CardTable`, `CardRow`, `columns.ts`.
+  - `ui/study/`: the flip-card session (`/study`, `/decks/[deckId]/study`).
+- Scheduling: `core/study.ts` (session, rating, sibling rule) over `scheduling.ts` (ts-fsrs). Per-day counts are in `AppData.studyDays`; `localDate.ts` gives local days.
 - `src/app/`: routes only; each page renders one screen from `src/ui`.
 
 ## Conventions

@@ -4,7 +4,14 @@ import { CardRow } from "./CardRow";
 import { columns } from "./columns";
 
 /** A table on wide screens; on phones each row stacks into a labelled block. */
-export function CardTable({ app, cards, onDelete }: { app: App; cards: Card[]; onDelete: (card: Card) => void }) {
+interface Props {
+  app: App;
+  cards: Card[];
+  nextReview: (card: Card) => string;
+  onDelete: (card: Card) => void;
+}
+
+export function CardTable({ app, cards, nextReview, onDelete }: Props) {
   return (
     <table className="block w-full text-left sm:table sm:border-collapse">
       <thead className="sr-only sm:not-sr-only sm:table-header-group">
@@ -14,6 +21,9 @@ export function CardTable({ app, cards, onDelete }: { app: App; cards: Card[]; o
               {column.label}
             </th>
           ))}
+          <th scope="col" className="px-2 py-2 font-medium">
+            Ôn tiếp theo
+          </th>
           <th scope="col" className="px-2 py-2">
             <span className="sr-only">Thao tác</span>
           </th>
@@ -21,7 +31,13 @@ export function CardTable({ app, cards, onDelete }: { app: App; cards: Card[]; o
       </thead>
       <tbody className="flex flex-col gap-3 sm:table-row-group">
         {cards.map((card) => (
-          <CardRow key={card.id} app={app} card={card} onDelete={() => onDelete(card)} />
+          <CardRow
+            key={card.id}
+            app={app}
+            card={card}
+            nextReview={nextReview(card)}
+            onDelete={() => onDelete(card)}
+          />
         ))}
       </tbody>
     </table>

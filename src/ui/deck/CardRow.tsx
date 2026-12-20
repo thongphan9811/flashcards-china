@@ -17,10 +17,11 @@ const rowButtonClass = `${secondaryButtonClass} text-sm`;
 interface Props {
   app: App;
   card: Card;
+  nextReview: string;
   onDelete: () => void;
 }
 
-export function CardRow({ app, card, onDelete }: Props) {
+export function CardRow({ app, card, nextReview, onDelete }: Props) {
   /** `null` while the row is only being shown. */
   const [draft, setDraft] = useState<CardFields | null>(null);
   /** As in the add form: `null` means pinyin follows the hanzi. */
@@ -79,6 +80,12 @@ export function CardRow({ app, card, onDelete }: Props) {
           </td>
         );
       })}
+      <td className="flex gap-3 py-0.5 sm:table-cell sm:px-2 sm:py-2 sm:align-top">
+        <span aria-hidden className="w-20 shrink-0 text-sm text-stone-500 sm:hidden">
+          Ôn tiếp
+        </span>
+        <span className="text-sm">{nextReview}</span>
+      </td>
       <td className={`${cellClass} max-sm:mt-2 sm:w-px`}>
         <form id={formId} onSubmit={save} className="flex flex-wrap gap-2 sm:flex-col">
           {draft ? (

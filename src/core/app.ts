@@ -5,6 +5,7 @@ import { deckOperations } from "./decks";
 import { pasteOperations } from "./paste";
 import type { Storage } from "./storage";
 import { createStore } from "./store";
+import { studyOperations } from "./study";
 
 /** The composition point: each concern adds one line here. */
 export function createApp({ storage, clock }: { storage: Storage; clock: Clock }) {
@@ -16,6 +17,7 @@ export function createApp({ storage, clock }: { storage: Storage; clock: Clock }
     ...cardOperations(store),
     ...cardEditingOperations(store),
     ...pasteOperations(store),
+    ...studyOperations(store),
   };
 }
 

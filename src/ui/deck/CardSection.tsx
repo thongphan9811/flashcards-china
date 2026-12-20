@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { App } from "@/core/app";
 import type { DeletedCard } from "@/core/cardEditing";
 import type { Card } from "@/core/types";
+import { nextReviewLabel } from "../messages";
 import { inputClass } from "../styles";
 import { CardTable } from "./CardTable";
 import { UndoDelete } from "./UndoDelete";
@@ -34,7 +35,12 @@ export function CardSection({ app, deckId }: { app: App; deckId: string }) {
         />
       )}
       {cards.length > 0 ? (
-        <CardTable app={app} cards={cards} onDelete={remove} />
+        <CardTable
+          app={app}
+          cards={cards}
+          nextReview={(card) => nextReviewLabel(app.nextReview(card.id))}
+          onDelete={remove}
+        />
       ) : (
         <p className="text-stone-500">{total === 0 ? "Bộ thẻ này chưa có từ nào." : "Không tìm thấy từ nào."}</p>
       )}

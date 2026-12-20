@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { primaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
 import { AddCardForm } from "./AddCardForm";
 import { BulkPaste } from "./BulkPaste";
@@ -20,8 +21,15 @@ export function DeckScreen({ deckId }: { deckId: string }) {
         <>
           <header>
             <h1 className="break-words text-2xl font-semibold">{deck.name}</h1>
-            <p className="text-sm text-stone-500">{deck.wordCount} từ</p>
+            <p className="text-sm text-stone-500">
+              {deck.wordCount} từ · {deck.dueCount} cần học
+            </p>
           </header>
+          {deck.dueCount > 0 && (
+            <Link href={`/decks/${deck.id}/study`} className={`${primaryButtonClass} self-start`}>
+              Học bộ thẻ này
+            </Link>
+          )}
           <AddCardForm key={deck.id} app={app} deckId={deck.id} />
           <BulkPaste key={`paste-${deck.id}`} app={app} deckId={deck.id} />
           <CardSection key={`cards-${deck.id}`} app={app} deckId={deck.id} />

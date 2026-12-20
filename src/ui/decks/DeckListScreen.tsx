@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { primaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
 import { DeckNameForm } from "./DeckNameForm";
 import { DeckRow } from "./DeckRow";
@@ -8,10 +10,16 @@ export function DeckListScreen() {
   const app = useApp();
   if (!app) return <p className="text-stone-500">Đang tải…</p>;
   const decks = app.listDecks();
+  const due = app.studySession().remaining;
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Bộ thẻ của bạn</h1>
+      {due > 0 && (
+        <Link href="/study" className={`${primaryButtonClass} self-start`}>
+          Học tất cả ({due})
+        </Link>
+      )}
       <DeckNameForm label="Tên bộ thẻ mới" submitLabel="Tạo bộ thẻ" onSubmit={app.createDeck} />
       {decks.length === 0 ? (
         <p className="text-stone-500">Chưa có bộ thẻ nào. Hãy tạo bộ thẻ đầu tiên.</p>

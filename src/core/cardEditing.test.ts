@@ -11,12 +11,8 @@ function setup() {
   const deckId = expectOk(app.createDeck("HSK 1")).id;
   const add = (hanzi: string, meaning: string) => expectOk(app.addCard(deckId, { hanzi, meaning }));
   const reload = () => createApp({ storage, clock });
-  /** Stands in for review states or any other field a card gains later. */
-  const giveHistory = (cardId: string) => {
-    const data = storage.load()!;
-    const cards = data.cards!.map((card) => (card.id === cardId ? { ...card, history: ["good"] } : card));
-    storage.save({ decks: data.decks!, ...data, cards });
-  };
+  /** Rates a card for real and returns it with its review history. */
+  const giveHistory = (cardId: string) => expectOk(app.rateCard(cardId, "recognise", "good"));
   return { app, clock, deckId, add, reload, giveHistory };
 }
 
@@ -24,13 +20,13 @@ describe("editing a card", () => {
   it("saves the new values and keeps the card's review history", () => {
     const { app, clock, deckId, add, reload, giveHistory } = setup();
     const card = add("书", "sach");
-    giveHistory(card.id);
+    const studied = giveHistory(card.id);
     clock.advance(86_400_000);
 
     expectOk(app.updateCard(card.id, { hanzi: " 书 ", meaning: " sách ", pinyin: "shū", hanViet: "thư" }));
 
     expect(reload().listCards(deckId)).toEqual([
-      { ...card, meaning: "sách", pinyin: "shū", hanViet: "thư", history: ["good"] } as Card,
+      { ...studied, meaning: "sách", pinyin: "shū", hanViet: "thư" },
     ]);
   });
 });
@@ -96,14 +92,14 @@ describe("deleting a card", () => {
     add("一", "một");
     const card = add("二", "hai");
     add("三", "ba");
-    giveHistory(card.id);
+    const studied = giveHistory(card.id);
 
     const deleted = expectOk(app.deleteCard(card.id));
     expectOk(deleted.undo());
 
     const cards = reload().listCards(deckId);
     expect(cards.map((c) => c.hanzi)).toEqual(["一", "二", "三"]);
-    expect(cards[1]).toEqual({ ...card, history: ["good"] });
+    expect(cards[1]).toEqual(studied);
   });
 
   it("restores the card only once when Undo is used twice", () => {

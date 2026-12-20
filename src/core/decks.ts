@@ -1,9 +1,12 @@
 import type { Result } from "./result";
 import type { Store } from "./store";
+import { sessionQueue } from "./study";
 import type { Deck } from "./types";
 
 export interface DeckSummary extends Deck {
   wordCount: number;
+  /** Cards a session of this deck would ask now. */
+  dueCount: number;
 }
 
 export type DeckError = "name-required" | "deck-not-found";
@@ -11,10 +14,11 @@ export type DeckError = "name-required" | "deck-not-found";
 export function deckOperations(store: Store) {
   const summaries = (): DeckSummary[] => {
     const { decks, cards } = store.read();
-    return decks.map((deck) => ({
-      ...deck,
-      wordCount: cards.filter((card) => card.deckId === deck.id).length,
-    }));
+    const now = store.clock.now();
+    return decks.map((deck) => {
+      const own = cards.filter((card) => card.deckId === deck.id);
+      return { ...deck, wordCount: own.length, dueCount: sessionQueue(own, now).length };
+    });
   };
 
   return {
