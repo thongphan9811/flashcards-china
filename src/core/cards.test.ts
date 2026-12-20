@@ -19,23 +19,18 @@ describe("adding a card", () => {
     app.addCard(deckId, { hanzi: "你好", meaning: "xin chào" });
 
     expect(app.listCards(deckId)).toMatchObject([
-      { hanzi: "你好", meaning: "xin chào", pinyin: "nǐ hǎo", hanViet: "", example: "" },
+      { hanzi: "你好", meaning: "xin chào", pinyin: "nǐ hǎo", wordTypes: [], example: "" },
     ]);
     expect(app.getDeck(deckId)?.wordCount).toBe(1);
   });
 
-  it("keeps Hán Việt and example when given, tidying stray spaces", () => {
+  it("keeps word types and example when given, tidying stray spaces", () => {
     const { app, deckId, reload } = setup();
 
-    app.addCard(deckId, {
-      hanzi: " 学习 ",
-      meaning: " học tập ",
-      hanViet: " học tập ",
-      example: " 我学习中文。 ",
-    });
+    app.addCard(deckId, { hanzi: " 学习 ", meaning: " học tập ", wordTypes: ["v", "n"], example: " 我学习中文。 " });
 
     expect(reload().listCards(deckId)).toMatchObject([
-      { hanzi: "学习", meaning: "học tập", hanViet: "học tập", example: "我学习中文。" },
+      { hanzi: "学习", meaning: "học tập", wordTypes: ["n", "v"], example: "我学习中文。" },
     ]);
   });
 

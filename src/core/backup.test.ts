@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createApp, type App } from "./app";
 import { memoryStorage } from "./storage";
 import { expectOk, fakeClock } from "./testing";
+import type { Card } from "./types";
 
 function device(start = "2026-03-01T09:00:00") {
   const storage = memoryStorage();
@@ -16,7 +17,7 @@ function usedDevice() {
   const { app, clock } = world;
   const deckId = expectOk(app.createDeck("HSK 1")).id;
   expectOk(app.createDeck("Trống"));
-  expectOk(app.addCard(deckId, { hanzi: "书", meaning: "sách", hanViet: "thư", example: "看书。" }));
+  expectOk(app.addCard(deckId, { hanzi: "书", meaning: "sách", wordTypes: ["n"], example: "看书。" }));
   expectOk(app.addCard(deckId, { hanzi: "水", meaning: "nước" }));
   expectOk(app.setNewWordsPerDay(1));
   answer(app, "again");
@@ -51,7 +52,7 @@ describe("a backup", () => {
     const file = app.exportBackup();
 
     expect(file.name).toBe("the-tu-tieng-trung-2026-03-02.json");
-    expect(JSON.parse(file.contents)).toMatchObject({ app: "flashcards", version: 1 });
+    expect(JSON.parse(file.contents)).toMatchObject({ app: "flashcards", version: 2 });
   });
 
   it("restores the same state on another device", () => {
@@ -124,6 +125,8 @@ describe("an invalid file", () => {
     ["with a card without hanzi", damaged((f) => (card(f).hanzi = ""))],
     ["with a meaning that is not text", damaged((f) => (card(f).meaning = 5))],
     ["with a card without pinyin", damaged((f) => delete card(f).pinyin)],
+    ["with an unknown word type", damaged((f) => (card(f).wordTypes = ["noun"]))],
+    ["with word types that are not a list", damaged((f) => (card(f).wordTypes = "n"))],
     ["with a bad creation time", damaged((f) => (card(f).createdAt = "yesterday"))],
     ["with an unknown direction", damaged((f) => (card(f).reviews.write = state(f)))],
     ["with an empty review state", damaged((f) => (card(f).reviews.recognise = {}))],
@@ -154,7 +157,7 @@ describe("an invalid file", () => {
 
   it("from a newer version of the app is told apart from a damaged one", () => {
     const { app } = device();
-    const newer = damaged((f) => (f.version = 2));
+    const newer = damaged((f) => (f.version = 3));
 
     expect(app.importBackup(newer)).toEqual({ ok: false, error: "newer-version" });
     expect(app.listDecks()).toEqual([]);
@@ -192,6 +195,23 @@ describe("any data the app can produce", () => {
 });
 
 describe("restoring an old backup", () => {
+  it("brings in cards saved by v1 with no word types, history intact", () => {
+    const source = usedDevice();
+    const file = JSON.parse(source.app.exportBackup().contents);
+    file.version = 1;
+    file.data.cards = file.data.cards.map(({ wordTypes, ...card }: Card) => ({
+      ...card,
+      hanViet: wordTypes.length ? "thư" : "",
+    }));
+    const target = device("2026-03-02T09:00:00");
+
+    expectOk(target.app.importBackup(JSON.stringify(file)));
+
+    const cards = view(source.app).cards.map((card) => ({ ...card, wordTypes: [] }));
+    expect(view(target.app).cards).toEqual(cards);
+    expect(target.storage.load()?.cards).toEqual(cards);
+  });
+
   it("does not bring back a streak that has since been missed", () => {
     const contents = usedDevice().app.exportBackup().contents;
     const later = device("2026-04-01T09:00:00");

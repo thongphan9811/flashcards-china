@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Types are n, v, adj, adv, mw, pron, prep, conj, idiom, other; a card has zero or more
-- [ ] Types can be picked in the add form and changed in the table, under the header Loại từ
-- [ ] Bulk paste takes hanzi, meaning, types (comma-separated), example, and marks an unknown code in the preview
-- [ ] The answer side of a study card shows the types
-- [ ] Hán Việt no longer appears anywhere, including search
-- [ ] Data and backups saved by v1 load with no types, and editing keeps review history
-- [ ] Behaviour is tested through the app core
+- [x] Types are n, v, adj, adv, mw, pron, prep, conj, idiom, other; a card has zero or more
+- [x] Types can be picked in the add form and changed in the table, under the header Loại từ
+- [x] Bulk paste takes hanzi, meaning, types (comma-separated), example, and marks an unknown code in the preview
+- [x] The answer side of a study card shows the types
+- [x] Hán Việt no longer appears anywhere, including search
+- [x] Data and backups saved by v1 load with no types, and editing keeps review history
+- [x] Behaviour is tested through the app core

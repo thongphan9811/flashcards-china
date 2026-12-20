@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { App } from "@/core/app";
 import type { PasteRow } from "@/core/paste";
+import { WORD_TYPES } from "@/core/types";
 import { pasteProblemMessages } from "../messages";
 import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../styles";
 
@@ -10,7 +11,7 @@ const columns = [
   { key: "hanzi", label: "Chữ Hán", lang: "zh-Hans" },
   { key: "pinyin", label: "Pinyin" },
   { key: "meaning", label: "Nghĩa" },
-  { key: "hanViet", label: "Hán Việt" },
+  { key: "wordTypes", label: "Loại từ" },
   { key: "example", label: "Ví dụ", lang: "zh-Hans" },
 ] as const;
 
@@ -114,12 +115,12 @@ export function BulkPaste({ app, deckId }: { app: App; deckId: string }) {
         ) : (
           <form onSubmit={showPreview} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1 text-sm text-stone-600">
-              Mỗi dòng một từ: chữ Hán | nghĩa | Hán Việt | ví dụ (hai phần đầu là bắt buộc). Có thể dán từ bảng tính.
+              Mỗi dòng một từ: chữ Hán | nghĩa | loại từ | ví dụ (hai phần đầu là bắt buộc). Loại từ: {WORD_TYPES.join(", ")}; cách nhau bằng dấu phẩy. Có thể dán từ bảng tính.
               <textarea
                 rows={6}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder={"学习 | học tập | học tập | 我学习中文。\n书 | sách"}
+                placeholder={"学习 | học tập | v, n | 我学习中文。\n书 | sách"}
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}

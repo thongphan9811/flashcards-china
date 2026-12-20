@@ -1,4 +1,4 @@
-import type { AppData, Card, Deck, ReviewState, Streak, StudyDay } from "./types";
+import { isWordType, type AppData, type Card, type Deck, type ReviewState, type Streak, type StudyDay } from "./types";
 
 /** Whether `value`, read from a file, is complete and consistent app data. */
 export function isAppData(value: unknown): value is AppData {
@@ -42,7 +42,9 @@ const isDeck = (value: unknown): value is Deck =>
 const isCard = (value: unknown): value is Card =>
   isRecord(value) &&
   [value.id, value.deckId, value.hanzi, value.meaning].every(isFilled) &&
-  [value.pinyin, value.hanViet, value.example].every(isText) &&
+  [value.pinyin, value.example].every(isText) &&
+  // Absent in files from v1.
+  (value.wordTypes === undefined || isListOf(value.wordTypes, isWordType)) &&
   isTime(value.createdAt) &&
   (value.reviews === undefined ||
     (isRecord(value.reviews) &&

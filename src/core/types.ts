@@ -4,14 +4,21 @@ export interface Deck {
   createdAt: string;
 }
 
+/** In the order they are listed wherever types are shown. */
+export const WORD_TYPES = ["n", "v", "adj", "adv", "mw", "pron", "prep", "conj", "idiom", "other"] as const;
+
+export type WordType = (typeof WORD_TYPES)[number];
+
+export const isWordType = (value: unknown): value is WordType => WORD_TYPES.includes(value as WordType);
+
 export interface Card {
   id: string;
   deckId: string;
   hanzi: string;
   meaning: string;
   pinyin: string;
-  /** Empty string when not recorded. */
-  hanViet: string;
+  /** Empty when not recorded. */
+  wordTypes: WordType[];
   /** Empty string when not recorded. */
   example: string;
   createdAt: string;

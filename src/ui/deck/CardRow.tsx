@@ -8,6 +8,7 @@ import type { Card } from "@/core/types";
 import { cardEditErrorMessages } from "../messages";
 import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from "../styles";
 import { columns } from "./columns";
+import { TypePicker } from "./TypePicker";
 
 const rowClass =
   "block rounded-xl border border-stone-200 bg-white p-3 sm:table-row sm:rounded-none sm:border-x-0 sm:border-b-0";
@@ -31,8 +32,8 @@ export function CardRow({ app, card, nextReview, onDelete }: Props) {
   const values: CardFields | null = draft && { ...draft, pinyin: editedPinyin ?? app.suggestPinyin(draft.hanzi) };
 
   function edit() {
-    const { hanzi, meaning, pinyin, hanViet, example } = card;
-    setDraft({ hanzi, meaning, pinyin, hanViet, example });
+    const { hanzi, meaning, pinyin, wordTypes, example } = card;
+    setDraft({ hanzi, meaning, pinyin, wordTypes, example });
     setEditedPinyin(pinyin === app.suggestPinyin(hanzi) ? null : pinyin);
     setError(null);
   }
@@ -49,13 +50,18 @@ export function CardRow({ app, card, nextReview, onDelete }: Props) {
     <tr className={rowClass} onKeyDown={(event) => event.key === "Escape" && setDraft(null)}>
       {columns.map((column) => {
         const key = column.key;
-        const editing = values && key in values ? (key as keyof CardFields) : null;
+        // Word types are picked rather than typed, so they get their own editor.
+        const editing = values && key !== "wordTypes" ? key : null;
+        const picking = draft && key === "wordTypes";
+        const shown = key === "wordTypes" ? card.wordTypes.join(", ") : card[key];
         return (
-          <td key={key} className={`${cellClass} ${editing || card[key] ? "" : "max-sm:hidden"}`}>
+          <td key={key} className={`${cellClass} ${editing || picking || shown ? "" : "max-sm:hidden"}`}>
             <span aria-hidden className="w-20 shrink-0 text-sm text-stone-500 sm:hidden">
               {column.label}
             </span>
-            {editing ? (
+            {picking ? (
+              <TypePicker value={draft.wordTypes} onChange={(wordTypes) => setDraft({ ...draft, wordTypes })} />
+            ) : editing ? (
               <input
                 form={formId}
                 aria-label={column.label}
@@ -74,7 +80,7 @@ export function CardRow({ app, card, nextReview, onDelete }: Props) {
               />
             ) : (
               <span lang={column.lang} className={`min-w-0 break-words [overflow-wrap:anywhere] ${column.className ?? ""}`}>
-                {card[key]}
+                {shown}
               </span>
             )}
           </td>

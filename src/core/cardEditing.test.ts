@@ -22,10 +22,10 @@ describe("editing a card", () => {
     const studied = giveHistory(card.id);
     clock.advance(86_400_000);
 
-    expectOk(app.updateCard(card.id, { hanzi: " 书 ", meaning: " sách ", pinyin: "shū", hanViet: "thư" }));
+    expectOk(app.updateCard(card.id, { hanzi: " 书 ", meaning: " sách ", pinyin: "shū", wordTypes: ["n"] }));
 
     expect(reload().listCards(deckId)).toEqual([
-      { ...studied, meaning: "sách", pinyin: "shū", hanViet: "thư" },
+      { ...studied, meaning: "sách", pinyin: "shū", wordTypes: ["n"] },
     ]);
   });
 });
@@ -141,7 +141,7 @@ describe("searching the table", () => {
     const context = setup();
     const { app, deckId } = context;
     app.addCard(deckId, { hanzi: "你好", meaning: "Xin chào" });
-    app.addCard(deckId, { hanzi: "银行", meaning: "ngân hàng", hanViet: "Ngân hàng", example: "我去银行。" });
+    app.addCard(deckId, { hanzi: "银行", meaning: "ngân hàng", example: "我去银行。" });
     app.addCard(deckId, { hanzi: "路", meaning: "đường đi" });
     const find = (query: string) => app.searchCards(deckId, query).map((card) => card.hanzi);
     return { ...context, find };

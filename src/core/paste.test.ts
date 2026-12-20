@@ -10,14 +10,14 @@ function setup() {
 }
 
 describe("reading a paste", () => {
-  it("reads hanzi, meaning, Hán Việt and example separated by |, one word per line", () => {
+  it("reads hanzi, meaning, word types and example separated by |, one word per line", () => {
     const { app } = setup();
 
-    const rows = app.parsePaste("学习 | học tập | học tập | 我学习中文。\n书|sách");
+    const rows = app.parsePaste("学习 | học tập | v, n | 我学习中文。\n书|sách");
 
     expect(rows).toMatchObject([
-      { hanzi: "学习", meaning: "học tập", hanViet: "học tập", example: "我学习中文。" },
-      { hanzi: "书", meaning: "sách", hanViet: "", example: "" },
+      { hanzi: "学习", meaning: "học tập", wordTypes: "v, n", example: "我学习中文。" },
+      { hanzi: "书", meaning: "sách", wordTypes: "", example: "" },
     ]);
   });
 });
@@ -29,7 +29,7 @@ describe("separators and stray lines", () => {
     const rows = app.parsePaste("书\tsách | vở\t\t\r\n\t người bạn\t\r\n");
 
     expect(rows).toMatchObject([
-      { line: 1, hanzi: "书", meaning: "sách | vở", hanViet: "", example: "" },
+      { line: 1, hanzi: "书", meaning: "sách | vở", wordTypes: "", example: "" },
       { line: 2, hanzi: "", meaning: "người bạn" },
     ]);
     expect(rows).toHaveLength(2);
@@ -74,12 +74,23 @@ describe("previewing a paste", () => {
   it("marks a line with more than four fields, keeping the extra text", () => {
     const { app, deckId } = setup();
 
-    const rows = preview(app, deckId, "书|sách|thư|我看书。|thừa\n人|người|nhân|||");
+    const rows = preview(app, deckId, "书|sách|n|我看书。|thừa\n人|người|n|||");
 
     expect(rows).toMatchObject([
       { problem: "too-many-fields", row: { example: "我看书。 | thừa" } },
       { problem: null, row: { example: "" } },
     ]);
+  });
+
+  it("marks a line with an unknown word type, until it is corrected", () => {
+    const { app, deckId } = setup();
+    const [row] = app.parsePaste("书|sách|n, danh từ");
+
+    expect(app.previewPaste(deckId, [row])[0].problem).toBe("unknown-type");
+    expect(app.savePaste(deckId, [row])).toMatchObject({ value: { added: 0, invalid: [{ hanzi: "书" }] } });
+
+    const corrected = app.editPasteRow(row, { wordTypes: "n" });
+    expect(app.previewPaste(deckId, [corrected])[0].problem).toBeNull();
   });
 
   it("marks words already in the deck and words repeated within the paste", () => {
@@ -121,7 +132,7 @@ describe("correcting the preview", () => {
 
   it("accepts a line with extra fields once the learner has edited it", () => {
     const { app, deckId } = setup();
-    const [row] = app.parsePaste("书|sách|thư|我看书。|thừa");
+    const [row] = app.parsePaste("书|sách|n|我看书。|thừa");
 
     const [preview] = app.previewPaste(deckId, [app.editPasteRow(row, { example: "我看书。" })]);
 
@@ -132,7 +143,7 @@ describe("correcting the preview", () => {
 describe("saving a paste", () => {
   it("adds the good rows as cards, with pinyin and the learner's corrections", () => {
     const { app, deckId } = setup();
-    const [first, second] = app.parsePaste("学习|học|học tập|我学习中文。\n长|lớn lên");
+    const [first, second] = app.parsePaste("学习|học| V,n,, v |我学习中文。\n长|lớn lên");
 
     app.savePaste(deckId, [
       app.editPasteRow(first, { meaning: "học tập" }),
@@ -140,7 +151,7 @@ describe("saving a paste", () => {
     ]);
 
     expect(app.listCards(deckId)).toMatchObject([
-      { hanzi: "学习", meaning: "học tập", hanViet: "học tập", example: "我学习中文。", pinyin: "xué xí" },
+      { hanzi: "学习", meaning: "học tập", wordTypes: ["n", "v"], example: "我学习中文。", pinyin: "xué xí" },
       { hanzi: "长", meaning: "lớn lên", pinyin: "zhǎng" },
     ]);
   });

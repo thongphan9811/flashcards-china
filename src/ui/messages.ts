@@ -5,7 +5,7 @@ import type { DeckError } from "@/core/decks";
 import type { PasteProblem } from "@/core/paste";
 import type { SettingsError } from "@/core/settings";
 import type { NextReview, StudyError } from "@/core/study";
-import type { LocalDate } from "@/core/types";
+import { WORD_TYPES, type LocalDate } from "@/core/types";
 
 export const deckErrorMessages: Record<DeckError, string> = {
   "name-required": "Hãy nhập tên bộ thẻ.",
@@ -29,6 +29,7 @@ export const pasteProblemMessages: Record<PasteProblem, string> = {
   "meaning-required": "Thiếu nghĩa tiếng Việt.",
   "too-many-fields": "Dòng có hơn 4 phần. Hãy kiểm tra và sửa.",
   duplicate: "Đã có trong bộ thẻ, sẽ bỏ qua.",
+  "unknown-type": `Loại từ không hợp lệ. Dùng: ${WORD_TYPES.join(", ")}.`,
   repeated: "Lặp lại trong danh sách dán, sẽ bỏ qua.",
 };
 

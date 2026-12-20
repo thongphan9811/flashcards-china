@@ -3,10 +3,12 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { App } from "@/core/app";
 import type { CardError } from "@/core/cards";
+import type { WordType } from "@/core/types";
 import { cardErrorMessages } from "../messages";
 import { errorClass, inputClass, primaryButtonClass } from "../styles";
+import { TypePicker } from "./TypePicker";
 
-const blank = { hanzi: "", meaning: "", hanViet: "", example: "" };
+const blank = { hanzi: "", meaning: "", wordTypes: [] as WordType[], example: "" };
 
 export function AddCardForm({ app, deckId }: { app: App; deckId: string }) {
   const [fields, setFields] = useState(blank);
@@ -16,7 +18,7 @@ export function AddCardForm({ app, deckId }: { app: App; deckId: string }) {
   const hanziRef = useRef<HTMLInputElement>(null);
   const pinyin = editedPinyin ?? app.suggestPinyin(fields.hanzi);
 
-  const bind = (name: keyof typeof blank) => ({
+  const bind = (name: Exclude<keyof typeof blank, "wordTypes">) => ({
     name,
     value: fields[name],
     onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -57,9 +59,11 @@ export function AddCardForm({ app, deckId }: { app: App; deckId: string }) {
             className={inputClass}
           />
         </Field>
-        <Field label="Âm Hán Việt (không bắt buộc)">
-          <input className={inputClass} {...bind("hanViet")} />
-        </Field>
+        {/* Not a `Field`: each toggle has a label of its own. */}
+        <div className="flex flex-col gap-1 text-sm text-stone-600">
+          Loại từ (không bắt buộc)
+          <TypePicker value={fields.wordTypes} onChange={(wordTypes) => setFields({ ...fields, wordTypes })} />
+        </div>
         <div className="sm:col-span-2">
           <Field label="Câu ví dụ (không bắt buộc)">
             <input lang="zh-Hans" className={inputClass} {...bind("example")} />

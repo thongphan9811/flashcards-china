@@ -44,7 +44,7 @@ export function StudyCardView({ studyCard: { card, direction }, onShow, onRate }
             )}
             <p className="text-xl">{card.pinyin}</p>
             {recognise && <p className="text-2xl">{card.meaning}</p>}
-            {card.hanViet && <p className="text-stone-600">Hán Việt: {card.hanViet}</p>}
+            {card.wordTypes.length > 0 && <p className="text-stone-600">Loại từ: {card.wordTypes.join(", ")}</p>}
             {card.example && (
               <p lang="zh-Hans" className="text-stone-600">
                 {card.example}

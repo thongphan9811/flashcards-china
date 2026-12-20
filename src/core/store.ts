@@ -2,6 +2,7 @@ import type { Clock } from "./clock";
 import type { Storage } from "./storage";
 import { streakFromStudyDays, trackStreak } from "./streak";
 import { emptyData, type AppData } from "./types";
+import { upgradeCard } from "./upgradeCard";
 
 /** Shared plumbing handed to every group of operations. */
 export interface Store {
@@ -22,7 +23,12 @@ export function createStore(storage: Storage, clock: Clock): Store {
   const read = (): AppData => {
     const defaults = emptyData();
     const saved = storage.load();
-    const data: AppData = { ...defaults, ...saved, settings: { ...defaults.settings, ...saved?.settings } };
+    const data: AppData = {
+      ...defaults,
+      ...saved,
+      cards: (saved?.cards ?? []).map(upgradeCard),
+      settings: { ...defaults.settings, ...saved?.settings },
+    };
     return data.streak ? data : { ...data, streak: streakFromStudyDays(data.studyDays) };
   };
 

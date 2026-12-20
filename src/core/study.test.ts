@@ -239,12 +239,37 @@ describe("previously saved data", () => {
           createdAt: "2026-02-01T00:00:00.000Z",
         },
       ],
-    } as Parameters<typeof storage.save>[0]);
+    } as unknown as Parameters<typeof storage.save>[0]);
     const app = createApp({ storage, clock: fakeClock() });
 
     expect(app.nextReview("c")).toBe("new");
     expect(app.listDecks()).toMatchObject([{ wordCount: 1, dueCount: 1 }]);
     answer(app, "good");
+  });
+
+  it("from v1 loads with no word types, drops Hán Việt and keeps history through an edit", () => {
+    const storage = memoryStorage();
+    const card = {
+      id: "c",
+      deckId: "d",
+      hanzi: "书",
+      meaning: "sách",
+      pinyin: "shū",
+      hanViet: "thư",
+      example: "",
+      createdAt: "2026-02-01T00:00:00.000Z",
+      shown: { on: "2026-02-01", direction: "recognise" },
+    };
+    storage.save({ decks: [{ id: "d", name: "HSK 1", createdAt: card.createdAt }], cards: [card] } as unknown as Parameters<
+      typeof storage.save
+    >[0]);
+    const app = createApp({ storage, clock: fakeClock() });
+    const { hanViet, ...kept } = card;
+
+    expect(app.listCards("d")).toEqual([{ ...kept, wordTypes: [] }]);
+    const updated = expectOk(app.updateCard("c", { hanzi: "书", meaning: "quyển sách", pinyin: "shū" }));
+    expect(updated).toEqual({ ...kept, meaning: "quyển sách", wordTypes: [] });
+    expect(JSON.stringify(storage.load())).not.toContain(hanViet);
   });
 });
 

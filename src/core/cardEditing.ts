@@ -17,7 +17,7 @@ const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("đ", "d");
 
 function matches(card: Card, query: string): boolean {
-  const texts = [card.hanzi, card.meaning, card.pinyin, card.hanViet, card.example];
+  const texts = [card.hanzi, card.meaning, card.pinyin, card.example];
   // Pinyin also matches typed without spaces between syllables.
   return texts.some((text) => fold(text).includes(query)) || fold(card.pinyin).replaceAll(" ", "").includes(query);
 }

@@ -1,14 +1,14 @@
 import { suggestPinyin } from "./pinyin";
 import type { Result } from "./result";
 import type { Store } from "./store";
-import type { Card } from "./types";
+import { WORD_TYPES, type Card, type WordType } from "./types";
 
 export interface CardInput {
   hanzi: string;
   meaning: string;
   /** Generated from the hanzi when blank; otherwise kept as given. */
   pinyin?: string;
-  hanViet?: string;
+  wordTypes?: WordType[];
   example?: string;
 }
 
@@ -21,7 +21,8 @@ export function trimCardInput(input: CardInput): CardFields {
     hanzi: input.hanzi.trim(),
     meaning: input.meaning.trim(),
     pinyin: input.pinyin?.trim() ?? "",
-    hanViet: input.hanViet?.trim() ?? "",
+    // Each type once, always in the same order.
+    wordTypes: WORD_TYPES.filter((type) => input.wordTypes?.includes(type)),
     example: input.example?.trim() ?? "",
   };
 }

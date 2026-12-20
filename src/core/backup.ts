@@ -3,9 +3,11 @@ import { localDate } from "./localDate";
 import type { Result } from "./result";
 import type { Store } from "./store";
 import type { AppData, LocalDate } from "./types";
+import { upgradeCard } from "./upgradeCard";
 
 const APP = "flashcards";
-const VERSION = 1;
+/** 2 replaced Hán Việt with word types; files of version 1 are still read. */
+const VERSION = 2;
 
 export type BackupError = "not-a-backup" | "newer-version";
 
@@ -31,8 +33,9 @@ function parse(contents: string): Result<Backup, BackupError> {
   if (!isRecord(file) || file.app !== APP) return rejected;
   // A later format may keep its data differently, so this comes before reading it.
   if (typeof file.version === "number" && file.version > VERSION) return { ok: false, error: "newer-version" };
-  if (file.version !== VERSION || !isTime(file.exportedAt) || !isAppData(file.data)) return rejected;
-  return { ok: true, value: { exportedAt: file.exportedAt as string, data: file.data } };
+  if ((file.version !== 1 && file.version !== VERSION) || !isTime(file.exportedAt) || !isAppData(file.data)) return rejected;
+  const data = { ...file.data, cards: file.data.cards.map(upgradeCard) };
+  return { ok: true, value: { exportedAt: file.exportedAt as string, data } };
 }
 
 export function backupOperations(store: Store) {
