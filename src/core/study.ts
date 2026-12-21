@@ -33,11 +33,13 @@ const isNewWord = (card: Card) => DIRECTIONS.every((direction) => !card.reviews?
 const isHeld = (card: Card, direction: Direction, today: LocalDate) =>
   card.shown?.on === today && card.shown.direction !== direction;
 
-/** The one direction of this word to ask now, if any. */
+/** The one direction of this word to ask now, if any. With `only` the hold is not read. */
 function directionToAsk(card: Card, now: Date, only?: Direction): Direction | undefined {
-  // A word never rated is met as hanzi to meaning, so it has no place in a session of one other direction.
-  if (only && isNewWord(card)) return undefined;
-  const open = (only ? [only] : DIRECTIONS).filter((direction) => !isHeld(card, direction, localDate(now)));
+  if (only) {
+    const state = card.reviews?.[only];
+    return !state || isDue(state, now) ? only : undefined;
+  }
+  const open = DIRECTIONS.filter((direction) => !isHeld(card, direction, localDate(now)));
   if (isNewWord(card)) return open[0];
 
   // Overdue reviews come first, so a new direction never pushes one to a later day.
@@ -51,8 +53,8 @@ function directionToAsk(card: Card, now: Date, only?: Direction): Direction | un
  * What a session would ask, in order, at most once per word: whatever is due
  * (longest waiting first), then new words up to what is left of today's limit,
  * then short steps not quite due. Covers every deck when `deckId` is left out, and
- * every word, typed or not, when `type` is. With `only`, every word is asked in that
- * direction alone, a word never rated is left out, and short steps not yet due are not retried.
+ * every word, typed or not, when `type` is. With `only`, each word is asked in that
+ * direction alone, new words included under the same limit, and the hold is not read.
  */
 export function sessionQueue(
   { cards, studyDays, settings }: AppData,
@@ -77,8 +79,6 @@ export function sessionQueue(
       const direction = directionToAsk(card, now, only);
       return direction ? [{ card, direction }] : [];
     })
-    // A forgotten card is not retried in a one-direction session, so short steps not yet due stay out.
-    .filter((asked) => !only || rank(asked)[0] !== 2)
     .sort((a, b) => {
       const [groupA, timeA] = rank(a);
       const [groupB, timeB] = rank(b);
@@ -148,16 +148,20 @@ export function studyOperations(store: Store, random: () => number) {
       store.write((data) => ({ ...data, cards: replaceCard(data.cards, shown) }));
     },
 
-    rateCard(cardId: string, direction: Direction, rating: Rating): Result<Card, StudyError> {
+    /**
+     * Pass `only` (the direction a restricted session is limited to, `"recall"` for typing) when rating
+     * from that session: the hold does not apply and the "shown today" marker is left as it was.
+     */
+    rateCard(cardId: string, direction: Direction, rating: Rating, only?: Direction): Result<Card, StudyError> {
       const now = store.clock.now();
       const today = localDate(now);
       const card = findCard(cardId);
       if (!card) return { ok: false, error: "card-not-found" };
-      if (isHeld(card, direction, today)) return { ok: false, error: "sibling-held" };
+      if (!only && isHeld(card, direction, today)) return { ok: false, error: "sibling-held" };
 
       const rated: Card = {
         ...card,
-        shown: { on: today, direction },
+        shown: only ? card.shown : { on: today, direction },
         reviews: { ...card.reviews, [direction]: review(card.reviews?.[direction], rating, now) },
       };
       jumpedTo = undefined;

@@ -25,14 +25,18 @@ export function DeckScreen({ deckId }: { deckId: string }) {
               {deck.wordCount} từ · {deck.dueCount} cần học
             </p>
           </header>
-          {deck.dueCount > 0 && (
+          {(deck.dueCount > 0 || deck.typingCount > 0) && (
             <div className="flex flex-wrap gap-2">
-              <Link href={`/decks/${deck.id}/study`} className={primaryButtonClass}>
-                Học bộ thẻ này
-              </Link>
-              <Link href={`/decks/${deck.id}/study/type`} className={secondaryButtonClass}>
-                Gõ chữ Hán
-              </Link>
+              {deck.dueCount > 0 && (
+                <Link href={`/decks/${deck.id}/study`} className={primaryButtonClass}>
+                  Học bộ thẻ này
+                </Link>
+              )}
+              {deck.typingCount > 0 && (
+                <Link href={`/decks/${deck.id}/study/type`} className={secondaryButtonClass}>
+                  Gõ chữ Hán
+                </Link>
+              )}
             </div>
           )}
           <AddCardForm key={deck.id} app={app} deckId={deck.id} />

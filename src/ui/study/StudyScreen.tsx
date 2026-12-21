@@ -46,7 +46,6 @@ export function StudyScreen({ deckId, mode = "flip" }: { deckId?: string; mode?:
         <TypeCardView
           key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
           studyCard={current}
-          onShow={app.showCard}
           onCheck={app.checkHanzi}
           canSkip={canSkip}
           onSkip={() => {
@@ -54,7 +53,8 @@ export function StudyScreen({ deckId, mode = "flip" }: { deckId?: string; mode?:
             setError(null);
           }}
           onRate={(rating) => {
-            const result = app.rateCard(current.card.id, current.direction, rating);
+            // "recall" as `only`: typing leaves the flip direction's hold alone.
+            const result = app.rateCard(current.card.id, current.direction, rating, "recall");
             setError(result.ok ? null : result.error);
           }}
         />
@@ -75,14 +75,6 @@ export function StudyScreen({ deckId, mode = "flip" }: { deckId?: string; mode?:
             setError(result.ok ? null : result.error);
           }}
         />
-      ) : typing ? (
-        <p>
-          Chưa có thẻ nào để gõ. Hãy{" "}
-          <Link href={deck ? `/decks/${deck.id}/study` : "/study"} className="text-red-700 underline">
-            học lật thẻ
-          </Link>{" "}
-          trước.
-        </p>
       ) : type ? (
         <p>Không còn từ loại {type} nào để học lúc này.</p>
       ) : (

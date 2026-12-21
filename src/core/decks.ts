@@ -7,6 +7,8 @@ export interface DeckSummary extends Deck {
   wordCount: number;
   /** Cards a session of this deck would ask now. */
   dueCount: number;
+  /** Cards a typing session of this deck would ask now. */
+  typingCount: number;
 }
 
 export type DeckError = "name-required" | "deck-not-found";
@@ -18,7 +20,12 @@ export function deckOperations(store: Store) {
     const now = store.clock.now();
     return decks.map((deck) => {
       const own = cards.filter((card) => card.deckId === deck.id);
-      return { ...deck, wordCount: own.length, dueCount: sessionQueue(data, now, deck.id).length };
+      return {
+        ...deck,
+        wordCount: own.length,
+        dueCount: sessionQueue(data, now, deck.id).length,
+        typingCount: sessionQueue(data, now, deck.id, undefined, "recall").length,
+      };
     });
   };
 

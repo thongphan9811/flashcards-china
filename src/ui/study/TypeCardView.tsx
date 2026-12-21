@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { HanziCheck } from "@/core/hanziCheck";
 import type { App } from "@/core/app";
 import type { Rating, StudyCard } from "@/core/study";
@@ -15,7 +15,6 @@ const grades: { value: Rating; label: string }[] = [
 
 interface Props {
   studyCard: StudyCard;
-  onShow: App["showCard"];
   onCheck: App["checkHanzi"];
   /** Saves the rating. Called only once the learner picks a grade, or presses "Tiếp". */
   onRate: (rating: Rating) => void;
@@ -25,10 +24,9 @@ interface Props {
 }
 
 /** Shows the meaning, takes typed hanzi, and reports whether they were right. */
-export function TypeCardView({ studyCard: { card, direction }, onShow, onCheck, onRate, canSkip, onSkip }: Props) {
+export function TypeCardView({ studyCard: { card }, onCheck, onRate, canSkip, onSkip }: Props) {
   const [typed, setTyped] = useState("");
   const [result, setResult] = useState<HanziCheck | "gave-up">();
-  useEffect(() => onShow(card.id, direction), [onShow, card.id, direction]);
 
   const submit = () => {
     if (!typed.trim()) return;
