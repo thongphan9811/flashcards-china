@@ -350,3 +350,113 @@ describe("studying one word type", () => {
     expect(app.studySession(undefined, "v").remaining).toBe(0);
   });
 });
+
+describe("a session limited to recall", () => {
+  /** Met as hanzi to meaning on day one; its recall side is asked from the next day. */
+  function met(...words: [string, string, WordType[]?][]) {
+    const context = setup();
+    for (const [hanzi, meaning, wordTypes] of words) {
+      expectOk(context.app.addCard(context.deckId, { hanzi, meaning, wordTypes }));
+    }
+    for (let i = 0; i < words.length; i++) answer(context.app, "easy");
+    context.clock.set("2026-03-02T09:00:00");
+    return context;
+  }
+  const recallFront = (app: App, deckId?: string, type?: WordType) => {
+    const { current } = app.studySession(deckId, type, "recall");
+    return current && { hanzi: current.card.hanzi, direction: current.direction };
+  };
+
+  it("asks only meaning to hanzi, and never a word not yet met", () => {
+    const { app, add } = met(["书", "sách"]);
+    add("水", "nước");
+
+    expect(app.studySession().remaining).toBe(2);
+    expect(recallFront(app)).toEqual({ hanzi: "书", direction: "recall" });
+    expect(app.studySession(undefined, undefined, "recall").remaining).toBe(1);
+  });
+
+  it("is empty on the first day, when every word is new", () => {
+    const { app, add } = setup();
+    add("书", "sách");
+
+    expect(app.studySession(undefined, undefined, "recall")).toEqual({ current: null, remaining: 0, canSkip: false });
+  });
+
+  it("reaches a due recall card even when its recognise side is due earlier", () => {
+    const { app, add, clock } = setup();
+    add("书", "sách");
+    answer(app, "again");
+    clock.set("2026-03-02T09:00:00");
+
+    expect(front(app)).toEqual({ hanzi: "书", direction: "recognise" });
+    expect(recallFront(app)).toEqual({ hanzi: "书", direction: "recall" });
+  });
+
+  it("holds recall for a day once the recognise side was shown", () => {
+    const { app, add, clock } = setup();
+    add("书", "sách");
+    answer(app, "again");
+    clock.set("2026-03-02T09:00:00");
+    answer(app, "easy");
+
+    expect(app.studySession(undefined, undefined, "recall").remaining).toBe(0);
+  });
+
+  it("applies the deck and word type filters", () => {
+    const { app, deckId } = met(["书", "sách", ["n"]], ["走", "đi", ["v"]]);
+    const otherId = expectOk(app.createDeck("Du lịch")).id;
+
+    expect(recallFront(app, deckId, "v")?.hanzi).toBe("走");
+    expect(app.studySession(deckId, "v", "recall").remaining).toBe(1);
+    expect(app.studySession(otherId, undefined, "recall").remaining).toBe(0);
+    expect(app.studySession(undefined, "other", "recall").remaining).toBe(0);
+  });
+
+  it("counts remaining and skip only over recall cards", () => {
+    const { app, add } = met(["书", "sách"]);
+    add("水", "nước");
+
+    expect(app.studySession(undefined, undefined, "recall").canSkip).toBe(false);
+    const { app: two } = met(["书", "sách"], ["走", "đi"]);
+    expect(two.studySession(undefined, undefined, "recall")).toMatchObject({ remaining: 2, canSkip: true });
+  });
+
+  it("skips only to another recall card", () => {
+    const { app, add } = met(["书", "sách"], ["走", "đi"]);
+    add("水", "nước");
+
+    for (let i = 0; i < 10; i++) {
+      const before = recallFront(app)?.hanzi;
+      app.skipCard(undefined, undefined, "recall");
+      const now = recallFront(app);
+      expect(now?.direction).toBe("recall");
+      expect(now?.hanzi).not.toBe("水");
+      expect(now?.hanzi).not.toBe(before);
+    }
+  });
+
+  it("rates a forgotten card on the recall side only, counting for today and the streak", () => {
+    const { app } = met(["书", "sách"]);
+    const { card } = app.studySession(undefined, undefined, "recall").current!;
+    const recognise = card.reviews!.recognise;
+    expect(app.dailyStreak()).toBe(1);
+    app.showCard(card.id, "recall");
+
+    const rated = expectOk(app.rateCard(card.id, "recall", "again"));
+
+    expect(rated.reviews!.recognise).toEqual(recognise);
+    expect(rated.reviews!.recall?.reps).toBe(1);
+    expect(app.studyActivity()["2026-03-02"]).toEqual({ reviews: 1, newWords: 0 });
+    expect(app.dailyStreak()).toBe(2);
+  });
+
+  it("does not ask a forgotten card again in the same session", () => {
+    const { app } = met(["书", "sách"]);
+    const { card } = app.studySession(undefined, undefined, "recall").current!;
+    app.showCard(card.id, "recall");
+    expectOk(app.rateCard(card.id, "recall", "again"));
+
+    expect(app.studySession(undefined, undefined, "recall").remaining).toBe(0);
+  });
+});

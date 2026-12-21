@@ -9,9 +9,13 @@ import { errorClass } from "../styles";
 import { TypeFilter } from "../TypeFilter";
 import { useApp } from "../useApp";
 import { StudyCardView } from "./StudyCardView";
+import { TypeCardView } from "./TypeCardView";
 
-/** Studies one deck, or every deck when `deckId` is left out; either can be narrowed to one word type. */
-export function StudyScreen({ deckId }: { deckId?: string }) {
+/**
+ * Studies one deck, or every deck when `deckId` is left out; either can be narrowed to one word type.
+ * In "type" mode the learner types the hanzi for the meaning-to-hanzi cards.
+ */
+export function StudyScreen({ deckId, mode = "flip" }: { deckId?: string; mode?: "flip" | "type" }) {
   const app = useApp();
   const [error, setError] = useState<StudyError | null>(null);
   const [type, setType] = useState<WordType>();
@@ -20,7 +24,8 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
 
   const deck = deckId ? app.getDeck(deckId) : undefined;
   if (deckId && !deck) return <p>Không tìm thấy bộ thẻ này.</p>;
-  const { current, remaining, canSkip } = app.studySession(deckId, type);
+  const typing = mode === "type";
+  const { current, remaining, canSkip } = app.studySession(deckId, type, typing ? "recall" : undefined);
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,7 +42,23 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
           {studyErrorMessages[error]}
         </p>
       )}
-      {current ? (
+      {current && typing ? (
+        <TypeCardView
+          key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
+          studyCard={current}
+          onShow={app.showCard}
+          onCheck={app.checkHanzi}
+          canSkip={canSkip}
+          onSkip={() => {
+            app.skipCard(deckId, type, "recall");
+            setError(null);
+          }}
+          onRate={(rating) => {
+            const result = app.rateCard(current.card.id, current.direction, rating);
+            setError(result.ok ? null : result.error);
+          }}
+        />
+      ) : current ? (
         <StudyCardView
           // A new key for every question, so it starts face down.
           key={`${current.card.id}:${current.direction}:${current.card.reviews?.[current.direction]?.reps ?? 0}`}
@@ -54,6 +75,14 @@ export function StudyScreen({ deckId }: { deckId?: string }) {
             setError(result.ok ? null : result.error);
           }}
         />
+      ) : typing ? (
+        <p>
+          Chưa có thẻ nào để gõ. Hãy{" "}
+          <Link href={deck ? `/decks/${deck.id}/study` : "/study"} className="text-red-700 underline">
+            học lật thẻ
+          </Link>{" "}
+          trước.
+        </p>
       ) : type ? (
         <p>Không còn từ loại {type} nào để học lúc này.</p>
       ) : (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BackupSection } from "../backup/BackupSection";
 import { NewWordLimitForm } from "../settings/NewWordLimitForm";
-import { primaryButtonClass } from "../styles";
+import { primaryButtonClass, secondaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
 import { DeckNameForm } from "./DeckNameForm";
 import { DeckRow } from "./DeckRow";
@@ -22,9 +22,14 @@ export function DeckListScreen() {
         <p className="text-sm text-stone-500">Chuỗi ngày học: {streak} ngày</p>
       </header>
       {due > 0 && (
-        <Link href="/study" className={`${primaryButtonClass} self-start`}>
-          Học tất cả ({due})
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/study" className={primaryButtonClass}>
+            Học tất cả ({due})
+          </Link>
+          <Link href="/study/type" className={secondaryButtonClass}>
+            Gõ chữ Hán
+          </Link>
+        </div>
       )}
       <DeckNameForm label="Tên bộ thẻ mới" submitLabel="Tạo bộ thẻ" onSubmit={app.createDeck} />
       {decks.length === 0 ? (

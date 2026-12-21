@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { primaryButtonClass } from "../styles";
+import { primaryButtonClass, secondaryButtonClass } from "../styles";
 import { useApp } from "../useApp";
 import { AddCardForm } from "./AddCardForm";
 import { BulkPaste } from "./BulkPaste";
@@ -26,9 +26,14 @@ export function DeckScreen({ deckId }: { deckId: string }) {
             </p>
           </header>
           {deck.dueCount > 0 && (
-            <Link href={`/decks/${deck.id}/study`} className={`${primaryButtonClass} self-start`}>
-              Học bộ thẻ này
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/decks/${deck.id}/study`} className={primaryButtonClass}>
+                Học bộ thẻ này
+              </Link>
+              <Link href={`/decks/${deck.id}/study/type`} className={secondaryButtonClass}>
+                Gõ chữ Hán
+              </Link>
+            </div>
           )}
           <AddCardForm key={deck.id} app={app} deckId={deck.id} />
           <BulkPaste key={`paste-${deck.id}`} app={app} deckId={deck.id} />

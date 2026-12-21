@@ -48,9 +48,14 @@ export function DeckRow({ app, deck }: { app: App; deck: DeckSummary }) {
             </p>
           </Link>
           {deck.dueCount > 0 && (
-            <Link href={`/decks/${deck.id}/study`} className={primaryButtonClass}>
-              Học
-            </Link>
+            <>
+              <Link href={`/decks/${deck.id}/study`} className={primaryButtonClass}>
+                Học
+              </Link>
+              <Link href={`/decks/${deck.id}/study/type`} className={secondaryButtonClass}>
+                Gõ chữ Hán
+              </Link>
+            </>
           )}
           <button type="button" onClick={() => setRenaming(true)} className={secondaryButtonClass}>
             Đổi tên

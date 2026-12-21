@@ -3,6 +3,7 @@ import { cardEditingOperations } from "./cardEditing";
 import { cardOperations } from "./cards";
 import type { Clock } from "./clock";
 import { deckOperations } from "./decks";
+import { hanziCheckOperations } from "./hanziCheck";
 import { pasteOperations } from "./paste";
 import { pinyinCheckOperations } from "./pinyinCheck";
 import { settingsOperations } from "./settings";
@@ -31,6 +32,7 @@ export function createApp({
     ...cardEditingOperations(store),
     ...pasteOperations(store),
     ...pinyinCheckOperations(),
+    ...hanziCheckOperations(),
     ...studyOperations(store, random),
     ...settingsOperations(store),
     ...streakOperations(store),

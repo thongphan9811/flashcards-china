@@ -34,8 +34,10 @@ const isHeld = (card: Card, direction: Direction, today: LocalDate) =>
   card.shown?.on === today && card.shown.direction !== direction;
 
 /** The one direction of this word to ask now, if any. */
-function directionToAsk(card: Card, now: Date): Direction | undefined {
-  const open = DIRECTIONS.filter((direction) => !isHeld(card, direction, localDate(now)));
+function directionToAsk(card: Card, now: Date, only?: Direction): Direction | undefined {
+  // A word never rated is met as hanzi to meaning, so it has no place in a session of one other direction.
+  if (only && isNewWord(card)) return undefined;
+  const open = (only ? [only] : DIRECTIONS).filter((direction) => !isHeld(card, direction, localDate(now)));
   if (isNewWord(card)) return open[0];
 
   // Overdue reviews come first, so a new direction never pushes one to a later day.
@@ -49,13 +51,15 @@ function directionToAsk(card: Card, now: Date): Direction | undefined {
  * What a session would ask, in order, at most once per word: whatever is due
  * (longest waiting first), then new words up to what is left of today's limit,
  * then short steps not quite due. Covers every deck when `deckId` is left out, and
- * every word, typed or not, when `type` is.
+ * every word, typed or not, when `type` is. With `only`, every word is asked in that
+ * direction alone, a word never rated is left out, and short steps not yet due are not retried.
  */
 export function sessionQueue(
   { cards, studyDays, settings }: AppData,
   now: Date,
   deckId?: string,
   type?: WordType,
+  only?: Direction,
 ): StudyCard[] {
   // The limit counts words met today in any deck.
   let newWordsLeft = settings.newWordsPerDay - (studyDays[localDate(now)]?.newWords ?? 0);
@@ -70,9 +74,11 @@ export function sessionQueue(
   return cards
     .filter((card) => (!deckId || card.deckId === deckId) && (!type || card.wordTypes.includes(type)))
     .flatMap((card) => {
-      const direction = directionToAsk(card, now);
+      const direction = directionToAsk(card, now, only);
       return direction ? [{ card, direction }] : [];
     })
+    // A forgotten card is not retried in a one-direction session, so short steps not yet due stay out.
+    .filter((asked) => !only || rank(asked)[0] !== 2)
     .sort((a, b) => {
       const [groupA, timeA] = rank(a);
       const [groupB, timeB] = rank(b);
@@ -98,20 +104,23 @@ export function studyOperations(store: Store, random: () => number) {
   const replaceCard = (cards: Card[], next: Card) => cards.map((card) => (card.id === next.id ? next : card));
 
   /** The card Skip jumped to. Not saved: it only reorders what is on screen. */
-  let jumpedTo: { cardId: string; type?: WordType } | undefined;
+  let jumpedTo: { cardId: string; type?: WordType; only?: Direction } | undefined;
 
   /** The queue and the card in front: normally the first, unless Skip jumped elsewhere. */
-  const session = (deckId?: string, type?: WordType) => {
-    const queue = sessionQueue(store.read(), store.clock.now(), deckId, type);
-    // A jump belongs to the word type it was made in.
-    if (jumpedTo && jumpedTo.type !== type) jumpedTo = undefined;
+  const session = (deckId?: string, type?: WordType, only?: Direction) => {
+    const queue = sessionQueue(store.read(), store.clock.now(), deckId, type, only);
+    // A jump belongs to the word type and direction it was made in.
+    if (jumpedTo && (jumpedTo.type !== type || jumpedTo.only !== only)) jumpedTo = undefined;
     return { queue, current: queue.find(({ card }) => card.id === jumpedTo?.cardId) ?? queue[0] ?? null };
   };
 
   return {
-    /** Covers every deck when `deckId` is left out, and every word when `type` is. */
-    studySession(deckId?: string, type?: WordType): StudySession {
-      const { queue, current } = session(deckId, type);
+    /**
+     * Covers every deck when `deckId` is left out, and every word when `type` is.
+     * Pass `only` (`"recall"` for typing the hanzi) to ask that direction alone.
+     */
+    studySession(deckId?: string, type?: WordType, only?: Direction): StudySession {
+      const { queue, current } = session(deckId, type, only);
       return { current, remaining: queue.length, canSkip: queue.length > 1 };
     },
 
@@ -121,11 +130,11 @@ export function studyOperations(store: Store, random: () => number) {
     },
 
     /** Puts a random other card of the session in front, without rating this one. */
-    skipCard(deckId?: string, type?: WordType): void {
-      const { queue, current } = session(deckId, type);
+    skipCard(deckId?: string, type?: WordType, only?: Direction): void {
+      const { queue, current } = session(deckId, type, only);
       const others = queue.filter((asked) => asked !== current);
       if (others.length === 0) return;
-      jumpedTo = { cardId: others[Math.floor(random() * others.length)].card.id, type };
+      jumpedTo = { cardId: others[Math.floor(random() * others.length)].card.id, type, only };
       store.changed();
     },
 
